@@ -19,6 +19,7 @@ on:
   push:
     branches: [main]
     paths: ['containers/**']
+    tags: ['v*']            # release tags rebuild & push all custom images
 
 permissions:
   contents: read

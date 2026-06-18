@@ -5,6 +5,14 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-06-17
+
+First feature-complete release: every tool named in the SRS is implemented, both
+workflow modes work, and the full pipeline is validated with `nf-test` (6/6) and
+CI across the reference, signal and de novo paths. Docker + Apptainer images are
+built and published by CI. Real-data scientific validation on HPC is the next
+milestone (runbooks in `docs/`).
+
 ### Added — Uncalled4 + replicate-aware contrasts (resolve deferred items)
 - **Uncalled4** (`UNCALLED4_ALIGN`, spec §5.2): signal-to-reference alignment as
   an alternative to f5c, opt-in via `--run_uncalled4`; custom image

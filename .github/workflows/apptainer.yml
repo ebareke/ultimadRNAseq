@@ -20,6 +20,11 @@ on:
         description: 'Push SIFs to GHCR'
         type: boolean
         default: true
+  # Build SIFs after the Docker images are (re)built & pushed (e.g. on a release
+  # tag), so the source images exist before we convert them.
+  workflow_run:
+    workflows: ["Build & push containers"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -32,6 +37,8 @@ jobs:
   build-sif:
     name: SIF ${{ matrix.name }}
     runs-on: ubuntu-latest
+    # when chained after the container build, only proceed if it succeeded
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     strategy:
       fail-fast: false
       matrix:
@@ -80,7 +87,8 @@ jobs:
         run: apptainer exec "${SIF_NAME}.sif" bash -lc "$SMOKE_TEST"
 
       - name: Publish to GHCR
-        if: ${{ inputs.push }}
+        # push unless a manual run explicitly opted out (workflow_run/tag → push)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.push }}
         run: |
           set -euxo pipefail
           printf '%s' "$GHCR_TOKEN" \
@@ -91,6 +99,7 @@ jobs:
   verify-bioconda:
     name: Apptainer runs a biocontainer
     runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     steps:
       - name: Install Apptainer (pinned .deb — no JS action)
         run: |

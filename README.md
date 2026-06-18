@@ -136,6 +136,12 @@ ultimadRNAseq/
 **Java 17–21** and **Nextflow ≥24.04**, plus a container engine (Docker, or
 Apptainer/Singularity on HPC). See [docs/environment.md](docs/environment.md).
 
+## Citation
+
+If you use directRNA, please cite the workflow and the tools it ran — see
+[CITATION.md](CITATION.md). Exact tool versions for a run are recorded in
+`<outdir>/pipeline_info/software_versions.yml`.
+
 ## License
 
 MIT © 2026 Eric Bareke. See [LICENSE](LICENSE).
