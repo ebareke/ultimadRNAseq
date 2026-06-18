@@ -1,5 +1,10 @@
 # directRNA
 
+[![CI](https://github.com/ebareke/ultimadRNAseq/actions/workflows/ci.yml/badge.svg)](https://github.com/ebareke/ultimadRNAseq/actions/workflows/ci.yml)
+[![Build & push containers](https://github.com/ebareke/ultimadRNAseq/actions/workflows/containers.yml/badge.svg)](https://github.com/ebareke/ultimadRNAseq/actions/workflows/containers.yml)
+[![Apptainer images (HPC)](https://github.com/ebareke/ultimadRNAseq/actions/workflows/apptainer.yml/badge.svg)](https://github.com/ebareke/ultimadRNAseq/actions/workflows/apptainer.yml)
+[![Latest release](https://img.shields.io/github/v/release/ebareke/ultimadRNAseq?sort=semver)](https://github.com/ebareke/ultimadRNAseq/releases)
+
 A reproducible **Nextflow (DSL2)** platform for **Oxford Nanopore Direct RNA
 Sequencing** analysis — reference-guided and de novo, from raw signal or
 basecalled reads, through QC, alignment, quantification, RNA-modification

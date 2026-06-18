@@ -1,5 +1,13 @@
 # directRNA
 
+[![CI](https://github.com/ebareke/ultimadRNAseq/actions/workflows/ci.yml/badge.svg)](https://github.com/ebareke/ultimadRNAseq/actions/workflows/ci.yml)
+[![Build & push containers](https://github.com/ebareke/ultimadRNAseq/actions/workflows/containers.yml/badge.svg)](https://github.com/ebareke/ultimadRNAseq/actions/workflows/containers.yml)
+[![Apptainer images (HPC)](https://github.com/ebareke/ultimadRNAseq/actions/workflows/apptainer.yml/badge.svg)](https://github.com/ebareke/ultimadRNAseq/actions/workflows/apptainer.yml)
+[![Release](https://github.com/ebareke/ultimadRNAseq/actions/workflows/release.yml/badge.svg)](https://github.com/ebareke/ultimadRNAseq/actions/workflows/release.yml)
+[![Latest release](https://img.shields.io/github/v/release/ebareke/ultimadRNAseq?sort=semver)](https://github.com/ebareke/ultimadRNAseq/releases)
+[![Nextflow](https://img.shields.io/badge/Nextflow-%E2%89%A524.04-23aa62?labelColor=000000&logo=nextflow)](https://www.nextflow.io)
+[![License: MIT](https://img.shields.io/github/license/ebareke/ultimadRNAseq)](LICENSE)
+
 Reproducible analysis platform for Oxford Nanopore **Direct RNA Sequencing
 (dRNA-seq)** data — built on **Nextflow (DSL2)** with nf-core conventions.
 
