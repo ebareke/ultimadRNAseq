@@ -45,3 +45,10 @@ venv/
 !tests/data/**/*.fastq.gz
 !tests/data/**/*.fast5
 !tests/data/**/*.pod5
+
+# Agent/session tooling artifacts (machine-local, per-session state)
+.claude/
+.claude-designlog-hooks.log
+.remember/
+.forge/
+.superstack/
