@@ -5,8 +5,8 @@ process F5C_EVENTALIGN {
 
     conda "bioconda::f5c=1.5"
     container "${ (workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer') && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/f5c:1.5--hd43b18c_0' :
-        'biocontainers/f5c:1.5--hd43b18c_0' }"
+        'https://depot.galaxyproject.org/singularity/f5c:1.5--hee927d3_2' :
+        'biocontainers/f5c:1.5--hee927d3_2' }"
 
     input:
     tuple val(meta), path(fastq), path(pod5_dir), path(bam), path(bai)

@@ -2,10 +2,10 @@ process TOULLIGQC {
     tag   "$meta.id"
     label 'process_low'
 
-    conda "bioconda::toulligqc=2.5.6"
+    conda "bioconda::toulligqc=2.9.1"
     container "${ (workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer') && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/toulligqc:2.5.6--pyhdfd78af_0' :
-        'biocontainers/toulligqc:2.5.6--pyhdfd78af_0' }"
+        'https://depot.galaxyproject.org/singularity/toulligqc:2.9.1--pyhdfd78af_0' :
+        'biocontainers/toulligqc:2.9.1--pyhdfd78af_0' }"
 
     input:
     tuple val(meta), path(fastq)
@@ -24,7 +24,7 @@ process TOULLIGQC {
         $args \\
         --report-name ${prefix} \\
         --fastq $fastq \\
-        --output-directory ${prefix}
+        --output-directory .
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
@@ -36,11 +36,11 @@ process TOULLIGQC {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     mkdir -p ${prefix}/images
-    touch ${prefix}/${prefix}_report.html
-    touch ${prefix}/${prefix}_report.data
+    touch ${prefix}/report.html
+    touch ${prefix}/report.data
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        toulligqc: 2.5.6
+        toulligqc: 2.9.1
     END_VERSIONS
     """
 }

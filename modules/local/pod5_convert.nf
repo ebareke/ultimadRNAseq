@@ -2,10 +2,10 @@ process POD5_CONVERT {
     tag   "$meta.id"
     label 'process_medium'
 
-    conda "bioconda::pod5=0.3.10"
+    conda "bioconda::pod5=0.3.49"
     container "${ (workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer') && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/pod5:0.3.10--pyhdfd78af_0' :
-        'biocontainers/pod5:0.3.10--pyhdfd78af_0' }"
+        'https://depot.galaxyproject.org/singularity/pod5:0.3.49--pyhdfd78af_1' :
+        'biocontainers/pod5:0.3.49--pyhdfd78af_1' }"
 
     input:
     tuple val(meta), path(fast5_dir)
@@ -36,7 +36,7 @@ process POD5_CONVERT {
     touch ${prefix}_pod5/${prefix}.pod5
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        pod5: 0.3.10
+        pod5: 0.3.49
     END_VERSIONS
     """
 }

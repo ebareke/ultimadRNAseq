@@ -2,7 +2,13 @@ process SUMMARY_REPORT {
     label 'process_low'
 
     // Quarto + a PDF engine (tinytex/typst). Pin a concrete tag on your system.
-    conda "conda-forge::quarto=1.5.57 conda-forge::python=3.11 conda-forge::pyyaml"
+    // report.qmd has ```{python}``` cells, so Quarto uses its Jupyter engine:
+    // nbformat / nbclient / ipykernel must be present or `quarto render` dies
+    // with "Starting python3 kernel...ModuleNotFoundError: No module named
+    // 'nbformat'" before producing any output. The -P parameters below are
+    // injected through papermill, which Quarto also requires explicitly
+    // ("The papermill package is required for processing --execute-params").
+    conda "conda-forge::quarto=1.5.57 conda-forge::python=3.11 conda-forge::pyyaml conda-forge::nbformat conda-forge::nbclient conda-forge::ipykernel conda-forge::papermill"
     container 'ghcr.io/quarto-dev/quarto:1.5.57'
 
     input:

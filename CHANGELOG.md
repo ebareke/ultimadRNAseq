@@ -5,6 +5,46 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — first real (non-stub) execution of the `test` profile
+
+Until now the `test` profile had only ever been exercised with `-stub-run`, which
+runs no tool and provisions no environment. Running it for real surfaced a chain
+of defects, each of which blocked the run:
+
+- **Test fixtures did not match the reference.** The four `tests/data/*.fastq.gz`
+  files held random sequence, so every read failed to align (`0 + 0 mapped` in
+  every flagstat) and Salmon/NanoCount were handed empty alignments. Reads are
+  now simulated from `tests/data/reference/transcripts.fa` with an ONT-like error
+  profile and a WT/KO abundance difference, and the reference gained a canonical
+  `GT..AG` intron in `tx1` so the splice-aware genome preset is actually tested.
+  `tests/data/make_test_data.py` regenerates all fixtures deterministically.
+  Result: 100% of reads map, 39/60 spliced, and both quantifiers recover the
+  simulated 40/20 transcript split exactly.
+- **`NANOPLOT` conda environment was under-pinned.** A fresh solve picked up
+  `kaleido` 1.x (no `kaleido.scopes` → ImportError at startup) and `plotly` 6+
+  (no `figure_factory.create_2d_density` → AttributeError on any dataset with
+  variable read lengths). Both are now pinned.
+- **`TOULLIGQC` 2.5.6 is incompatible with current pandas/plotly** (`sort array
+  is read-only`, then `Bad property path: titlefont_size`). Bumped to 2.9.1, and
+  the output directory is now `.` so the emitted paths match the declared output
+  globs — 2.5.6/2.9.1 nest the report one level deeper than the module expected.
+- **`SUMMARY_REPORT` could never render.** `report.qmd` has `{python}` cells, so
+  Quarto uses its Jupyter engine, but the environment lacked `nbformat`,
+  `nbclient`, `ipykernel` and `papermill`; and the template read parameters from
+  a `params` dict, which is the Knitr/R mechanism — under Jupyter it was simply
+  undefined (`NameError: name 'params' is not defined`). The template now takes
+  its parameters from a `parameters`-tagged cell, as papermill expects.
+- **Container tags pointed at images that do not exist**: `nanopolish
+  0.14.0--ha9c7c1a_3` and `f5c 1.5--hd43b18c_0` are not real bioconda builds, and
+  `pod5 0.3.10` was never published to bioconda at all (0.3.39+ only).
+- **Dorado declared a bioconda recipe that does not exist** (`bioconda::dorado`),
+  along with a Galaxy Singularity URL for it. Both Dorado processes are now
+  container-only, like the other ONT/PyPI-distributed tools.
+- **MultiQC report filename is now deterministic** (`--filename
+  multiqc_report.html`). It was previously derived from `--title`, producing
+  `directRNA-report_multiqc_report.html` in real runs while the stub — and the
+  `nf-test` path assertion — used `multiqc_report.html`.
+
 ## [1.0.0] - 2026-06-17
 
 First feature-complete release: every tool named in the SRS is implemented, both

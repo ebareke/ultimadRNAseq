@@ -12,19 +12,25 @@ format:
   pdf:
     toc: true
     number-sections: true
-params:
-  versions: "software_versions.yml"
-  run_summary: "run_summary.yml"
-  inputs_dir: "inputs"
 execute:
   echo: false
   warning: false
 ---
 
 ```{python}
+#| tags: [parameters]
+# Defaults; `quarto render -P <key>:<value>` overrides these via papermill,
+# which injects the values as plain variables into this tagged cell. (A YAML
+# `params:` block would be ignored: that is the Knitr/R engine's mechanism.)
+versions = "software_versions.yml"
+run_summary = "run_summary.yml"
+inputs_dir = "inputs"
+```
+
+```{python}
 #| label: setup
 import os, glob, yaml
-inputs = params["inputs_dir"] if isinstance(params, dict) else "inputs"
+inputs = inputs_dir
 
 def read_yaml(path):
     try:
@@ -40,8 +46,8 @@ def find(patterns):
         hits += glob.glob(p)
     return sorted(set(hits))
 
-run = read_yaml(params.get("run_summary", "run_summary.yml") if isinstance(params, dict) else "run_summary.yml")
-vers = read_yaml(params.get("versions", "software_versions.yml") if isinstance(params, dict) else "software_versions.yml")
+run = read_yaml(run_summary)
+vers = read_yaml(versions)
 ```
 
 ## Run overview

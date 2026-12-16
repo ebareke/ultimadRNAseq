@@ -4,8 +4,8 @@ process NANOPOLISH_POLYA {
 
     conda "bioconda::nanopolish=0.14.0"
     container "${ (workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer') && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/nanopolish:0.14.0--ha9c7c1a_3' :
-        'biocontainers/nanopolish:0.14.0--ha9c7c1a_3' }"
+        'https://depot.galaxyproject.org/singularity/nanopolish:0.14.0--h5ca1c30_6' :
+        'biocontainers/nanopolish:0.14.0--h5ca1c30_6' }"
 
     input:
     // signal_dir is the raw signal. NOTE: nanopolish indexes FAST5/SLOW5;

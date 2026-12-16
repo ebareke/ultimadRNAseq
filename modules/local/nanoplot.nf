@@ -2,7 +2,13 @@ process NANOPLOT {
     tag   "$meta.id"
     label 'process_low'
 
-    conda "bioconda::nanoplot=1.42.0"
+    // Transitive pins are required — the bare `nanoplot=1.42.0` spec resolves
+    // against today's conda-forge and breaks twice over:
+    //   • kaleido 1.x dropped `kaleido.scopes`  -> ImportError at startup
+    //   • plotly 6+ dropped `figure_factory.create_2d_density`
+    //     -> AttributeError once a dataset has variable read lengths
+    // The biocontainer pins these implicitly; the conda route must do it here.
+    conda "bioconda::nanoplot=1.42.0 conda-forge::python-kaleido=0.2.1 conda-forge::plotly=5.24.1"
     container "${ (workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer') && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/nanoplot:1.42.0--pyhdfd78af_0' :
         'biocontainers/nanoplot:1.42.0--pyhdfd78af_0' }"

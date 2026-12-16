@@ -2,10 +2,8 @@ process DORADO_SUMMARY {
     tag   "$meta.id"
     label 'process_low'
 
-    conda "bioconda::dorado=0.8.3"
-    container "${ (workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer') && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/dorado:0.8.3--h9ee0642_0' :
-        'ontresearch/dorado:sha268dcb4cd02093e75cdc58821f8b93719c4255ed' }"
+    // Container-only: ONT-distributed, no bioconda recipe (see DORADO_BASECALLER).
+    container 'ontresearch/dorado:sha268dcb4cd02093e75cdc58821f8b93719c4255ed'
 
     input:
     tuple val(meta), path(bam)
