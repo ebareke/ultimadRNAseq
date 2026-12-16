@@ -74,13 +74,17 @@ def validateParams() {
 // Entry workflow
 // ----------------------------------------------------------------------------
 workflow {
+    // if/else rather than an early `return`: Nextflow >=26 rejects a return
+    // statement in a workflow body ("Return statement cannot be used in a
+    // workflow body -- use `exit()` instead"), and `exit()` does not exist in
+    // 24.x. This form compiles on every supported version.
     if (params.help) {
         helpMessage()
-        return
     }
+    else {
+        banner()
+        validateParams()
 
-    banner()
-    validateParams()
-
-    DRNASEQ()
+        DRNASEQ()
+    }
 }

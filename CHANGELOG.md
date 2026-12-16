@@ -5,6 +5,20 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — pipeline would not compile on Nextflow >= 26
+
+`main.nf` used an early `return` in the entry workflow body to short-circuit
+`--help`. Nextflow 26 rejects that outright ("Return statement cannot be used in
+a workflow body -- use `exit()` instead"), so *every* entry point failed with
+`Script compilation failed` — not just `--help`. The guard is now an `if/else`,
+which compiles on 24.x and 26.x alike (`exit()` does not exist in 24.x).
+
+This was latent rather than new: the `return` is unchanged since before this
+branch, and CI only caught it now because `latest-stable` has rolled from a 2x.x
+release that accepted it to 26.10.8, which does not. Verified on both 24.10.4 and
+26.10.8: `--help` plus the `test`, `test_denovo` and `test_signal` stub profiles
+all pass on each.
+
 ### Fixed — first real (non-stub) execution of the `test` profile
 
 Until now the `test` profile had only ever been exercised with `-stub-run`, which
