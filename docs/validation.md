@@ -48,13 +48,29 @@ Requires Nextflow ≥24.04 and Java 17 (see [environment.md](environment.md)).
 | `minimap2_align.nf.test` | ✅ pass |
 | `nanocount.nf.test` | ✅ pass |
 
-All 6 stub-level tests pass on Nextflow 26.04.3 / Temurin 17.
+All 6 stub-level tests pass on the CI matrix — Nextflow **24.10.5** and
+**`latest-stable`** — on Temurin 17. Beyond the stub layer, the reference path
+has been run end-to-end with real tools (conda/bioconda) on the bundled
+fixtures: all reads map, and Salmon and NanoCount both recover the fixtures'
+designed transcript ratio.
 
 ## Benchmark datasets (for real-tool end-to-end validation)
 
-The bundled `tests/data/` fixtures are tiny synthetic files for fast CI; they
-are **not** biologically meaningful. For scientific validation use public ONT
-direct-RNA datasets:
+The bundled `tests/data/` fixtures are tiny **simulated** files for fast CI.
+They are self-consistent — the reads are sampled from
+`tests/data/reference/transcripts.fa`, which is the exon-concatenation of
+`genome.fa` as described by `genes.gtf`, and `tx1` carries a canonical `GT..AG`
+intron so the splice-aware preset is exercised — so alignment and
+quantification have a known ground truth (a deliberate WT/KO ratio the
+quantifiers should recover). Regenerate them deterministically with:
+
+```bash
+python3 tests/data/make_test_data.py        # fixed seed; byte-stable output
+```
+
+They are still **not biologically meaningful**: the sequence is random and the
+error model is a crude approximation, so they prove plumbing and bookkeeping,
+never scientific correctness. For that, use public ONT direct-RNA datasets:
 
 - **SG-NEx** (Singapore Nanopore Expression) — direct-RNA cell-line data with
   replicates; the de-facto dRNA benchmark. <https://github.com/GoekeLab/sg-nex-data>

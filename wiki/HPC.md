@@ -21,8 +21,8 @@ submission scripts: `assets/run_sgnex.slurm`, `assets/run_signal_gpu.slurm`.
   directly under `-profile apptainer`/`hpc` — no Docker→SIF conversion at run
   time (the modules recognise the `apptainer` engine, not only `singularity`).
 - **Custom tools** without a Bioconda recipe — **tailfindr**, **nanoRMS**,
-  **ELIGOS** — use a Docker image that Apptainer pulls/converts automatically,
-  or you can pre-seed prebuilt SIFs from GHCR.
+  **Uncalled4**, **ELIGOS** — use a Docker image that Apptainer
+  pulls/converts automatically, or you can pre-seed prebuilt SIFs from GHCR.
 - **Dorado** uses the ONT image; pulled the same way.
 
 ## Apptainer SIFs built on GitHub

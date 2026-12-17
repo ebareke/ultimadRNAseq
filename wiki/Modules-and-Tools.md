@@ -36,6 +36,7 @@
   the background. Each test condition is compared against the control group —
   Nanocompore via replicate file-lists, ELIGOS/nanoRMS via per-condition merged
   BAMs (`samtools merge`).
-- **Container-only tools** (RATTLE, tailfindr, nanoRMS, ELIGOS, Dorado) have no
-  Bioconda recipe — use a container engine, not the conda `standard` profile.
+- **Container-only tools** (tailfindr, nanoRMS, Uncalled4, ELIGOS, Dorado) have
+  no Bioconda recipe — use a container engine, not the conda `standard`
+  profile. RATTLE *is* on Bioconda, so de novo mode also runs under `standard`.
   See [[Containers]].

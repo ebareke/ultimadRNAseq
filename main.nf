@@ -31,7 +31,7 @@ def banner() {
 def helpMessage() {
     log.info """
     Usage:
-        nextflow run ebareke/directRNA --input samplesheet.csv --outdir results -profile <docker|apptainer|hpc|test>
+        nextflow run ebareke/ultimadRNAseq --input samplesheet.csv --outdir results -profile <docker|apptainer|hpc|test>
 
     Required:
         --input         Path to sample sheet CSV

@@ -5,6 +5,43 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — documentation accuracy pass
+
+Reviewed README, `docs/`, `wiki/` and the help text against what the code
+actually does. Corrections:
+
+- **RATTLE was wrongly documented as container-only** in `docs/usage.md`,
+  `wiki/FAQ.md`, `wiki/Installation.md` and `wiki/Modules-and-Tools.md` — it is
+  on Bioconda, `modules/local/rattle.nf` declares `bioconda::rattle=1.0`, and
+  there is no `containers/rattle/`. This contradicted `docs/containers.md`,
+  `wiki/Containers.md`, `docs/hpc.md` and `wiki/HPC.md`, which had it right,
+  and would have told users de novo mode cannot run under `-profile standard`
+  when it can.
+- **Uncalled4 was missing from every container-only list** (README,
+  `docs/usage.md`, `docs/hpc.md`, `wiki/HPC.md`, `wiki/FAQ.md`,
+  `wiki/Installation.md`, `wiki/Modules-and-Tools.md`) despite shipping as a
+  custom image in `containers/uncalled4/`. The authoritative list is now the
+  six modules with no `conda` directive: Dorado (×2), ELIGOS, nanoRMS,
+  tailfindr, Uncalled4.
+- **The help text and manifest pointed at the wrong repository**
+  (`ebareke/directRNA`); `nextflow run ebareke/directRNA` is not this project's
+  path. Both now say `ebareke/ultimadRNAseq`, matching the clone URL used
+  throughout the docs.
+- **README overstated validation**: "validated with `nf-test` (6/6)" did not say
+  those are stub tests, which execute no tool. It now distinguishes the stub
+  layer from the reference path's real end-to-end run, and records that the
+  signal path remains stub-verified only.
+- **`docs/validation.md` cited a Nextflow version CI does not test**
+  (26.04.3); it now states the actual matrix (24.10.5 and `latest-stable`).
+  Its description of `tests/data/` was also stale — the fixtures are now
+  reference-derived with a known ground truth — and `make_test_data.py` was
+  undocumented.
+- **Added the mamba ≥2 caveat** to `docs/usage.md` and `wiki/FAQ.md`: the
+  `standard` profile sets `conda.useMamba = true`, and mamba ≥2 dropped the
+  `--mkdir` flag that older Nextflow releases pass when creating environments.
+- Annotated the superseded `containers/rattle/Dockerfile` reference in this
+  file, the only dangling repo path the docs referenced.
+
 ### Fixed — pipeline would not compile on Nextflow >= 26
 
 `main.nf` used an early `return` in the entry workflow body to short-circuit
@@ -140,6 +177,8 @@ milestone (runbooks in `docs/`).
 ### Changed — container hardening
 - Replaced placeholder/`:latest` container tags with pinned, buildable images:
   - RATTLE → `ebareke/rattle:1.0` (`containers/rattle/Dockerfile`)
+    — *superseded: RATTLE is on Bioconda, so it now uses the standard
+    biocontainer and `containers/rattle/` no longer exists*
   - tailfindr → `ebareke/tailfindr:1.4` (`containers/tailfindr/Dockerfile`)
   - nanoRMS → `ebareke/nanorms:2.0` (`containers/nanorms/Dockerfile`)
   - ELIGOS → `piroonj/eligos2:v2.1.0` (pin to digest in production)

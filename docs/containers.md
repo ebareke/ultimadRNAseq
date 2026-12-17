@@ -80,9 +80,10 @@ container 'docker.io/ebareke/tailfindr@sha256:<digest>'
 
 ## Notes
 
-- These three tools are **container-only** — they have no Bioconda package, so
-  the `standard` (conda) profile cannot run them. Use `-profile docker`,
-  `apptainer`, or `singularity`.
+- The three tools above are **container-only** — they have no Bioconda
+  package, so the `standard` (conda) profile cannot run them. ELIGOS and Dorado
+  are container-only for the same reason, but use upstream images rather than
+  ones built here. Use `-profile docker`, `apptainer`, or `singularity`.
 - Dorado is ONT-distributed (`ontresearch/dorado`, pinned by SHA in the module);
   it is not on Bioconda.
 - The Quarto report image (`ghcr.io/quarto-dev/quarto`) renders HTML always and

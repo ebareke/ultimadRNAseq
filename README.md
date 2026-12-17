@@ -11,10 +11,16 @@
 Reproducible analysis platform for Oxford Nanopore **Direct RNA Sequencing
 (dRNA-seq)** data — built on **Nextflow (DSL2)** with nf-core conventions.
 
-> **Status:** feature-complete against the SRS and validated with `nf-test`
-> (6/6) across the reference, signal and de novo paths. Containers (Docker +
-> Apptainer) build and are verified on GitHub CI. Remaining work is real-data
-> scientific validation on HPC — see [CHANGELOG](CHANGELOG.md) and
+> **Status:** feature-complete against the SRS. CI runs 6/6 `nf-test` cases
+> across the reference, signal and de novo paths, on Nextflow 24.10.5 and
+> `latest-stable`. Those are **stub** tests — they validate wiring, channel
+> topology and output contracts, *not* tool behaviour. Beyond them, the
+> **reference path** (QC → Minimap2 → Salmon/NanoCount → MultiQC → Quarto) is
+> verified running end-to-end with real tools on the bundled fixtures; the
+> **signal path** (Dorado / f5c / modifications / poly(A)) is stub-verified
+> only, as it needs a GPU and raw signal. Remaining work is real-data
+> scientific validation on HPC — see [CHANGELOG](CHANGELOG.md),
+> [docs/validation.md](docs/validation.md) and
 > [docs/roadmap.md](docs/roadmap.md).
 
 ## What it does
@@ -98,10 +104,13 @@ outputs.
 - Most tools use **biocontainers** (Bioconda) — Docker on workstations,
   Galaxy-depot **Singularity/Apptainer** images on HPC, selected automatically
   by engine.
-- Tools without a Bioconda recipe (**tailfindr**, **nanoRMS**, **ELIGOS**) ship
-  as custom images, built & pushed by GitHub Actions
-  (`.github/workflows/containers.yml`); Apptainer SIFs are built, smoke-tested
-  and published to GHCR by `.github/workflows/apptainer.yml`.
+- Tools with no Bioconda recipe are **container-only**. **tailfindr**,
+  **nanoRMS** and **Uncalled4** ship as custom images built & pushed by GitHub
+  Actions (`.github/workflows/containers.yml`); **ELIGOS**
+  (`piroonj/eligos2`) and **Dorado** (`ontresearch/dorado`) use upstream
+  images. RATTLE *is* on Bioconda and uses the standard biocontainer.
+  Apptainer SIFs are built, smoke-tested and published to GHCR by
+  `.github/workflows/apptainer.yml`.
 - See [docs/hpc.md](docs/hpc.md) and [docs/containers.md](docs/containers.md).
 
 ## Documentation

@@ -88,7 +88,7 @@ those stages produce no tasks.
 
 | Profile | Purpose |
 |---------|---------|
-| `standard` | local + conda (no signal/de-novo-only tools — those are container-only) |
+| `standard` | local + conda (excludes the container-only tools, below) |
 | `docker` | local + Docker |
 | `apptainer` / `singularity` | container engine for HPC |
 | `slurm` / `hpc` | SLURM executor (`hpc` = SLURM + Apptainer) |
@@ -135,7 +135,14 @@ streamlit run gui/app.py -- --results <outdir>
 - **Java/Nextflow version errors** → see [environment.md](environment.md).
 - **Config parse errors on old Nextflow** → requires ≥24.04 (strict parser +
   `resourceLimits`).
-- **Container-only tools fail under `standard`** → RATTLE/tailfindr/nanoRMS/
-  ELIGOS/Dorado have no Bioconda recipe; use `-profile docker`/`apptainer`.
+- **Container-only tools fail under `standard`** → tailfindr, nanoRMS,
+  Uncalled4, ELIGOS and Dorado have no Bioconda recipe; use
+  `-profile docker`/`apptainer`. (RATTLE *is* on Bioconda, so de novo mode
+  works under `standard`.)
+- **`mamba create: The following argument was not expected: --mkdir`** → the
+  `standard` profile sets `conda.useMamba = true`, and mamba ≥2 removed the
+  `--mkdir` flag that older Nextflow releases pass. Either use a Nextflow
+  release that no longer passes it, install mamba 1.x, or override with
+  `-profile standard --conda.useMamba false` to fall back to plain conda.
 - **GPU not visible to Dorado** → ensure Apptainer runs with `--nv` (set in
   `conf/signal.config`) and the task lands on a GPU partition.

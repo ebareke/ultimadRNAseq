@@ -24,7 +24,7 @@ SLURM job; each task runs inside its container.
   directly (no Docker→SIF conversion at run time).
 - **RATTLE** is on Bioconda too → uses the Galaxy-depot Singularity image.
 - **Custom tools** without a Bioconda recipe — **tailfindr**, **nanoRMS**,
-  **ELIGOS** — reference a Docker image. Apptainer pulls and converts these
+  **Uncalled4**, **ELIGOS** — reference a Docker image. Apptainer pulls and converts these
   automatically (`docker://…`), or you can pre-seed prebuilt SIFs (below).
 - **Dorado** uses the ONT image (`ontresearch/dorado`); pulled the same way.
 

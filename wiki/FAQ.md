@@ -14,8 +14,13 @@ They need raw signal **and** `--run_f5c` (and `--skip_modifications false` /
 yield 0 tasks by design.
 
 **`standard`/conda profile fails for some tools.**
-RATTLE, tailfindr, nanoRMS, ELIGOS and Dorado have no Bioconda recipe — they are
-container-only. Use `-profile docker` or `apptainer`. See [[Containers]].
+tailfindr, nanoRMS, Uncalled4, ELIGOS and Dorado have no Bioconda recipe — they
+are container-only. Use `-profile docker` or `apptainer`. RATTLE *is* on
+Bioconda, so de novo mode runs under `standard` too. See [[Containers]].
+
+Note also that the `standard` profile sets `conda.useMamba = true`; with mamba
+≥2 (which dropped `--mkdir`) older Nextflow releases fail to create the
+environments. Use plain conda (`--conda.useMamba false`) or mamba 1.x.
 
 **Config parse / Java errors.**
 Requires **Nextflow ≥24.04** and **Java 17–21**. Older Java/Nextflow will fail
