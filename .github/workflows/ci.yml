@@ -51,8 +51,22 @@ jobs:
           version: ${{ matrix.nxf_version }}
 
       - name: Install nf-test
+        # get.nf-test.com intermittently answers 403 (curl exit 22), which failed
+        # this job on two consecutive commits while the sibling matrix leg — the
+        # same curl, running concurrently — succeeded. Retry rather than let an
+        # installer hiccup redden the branch.
         run: |
-          curl -fsSL https://get.nf-test.com | bash
+          for attempt in 1 2 3 4 5; do
+              if curl -fsSL https://get.nf-test.com | bash; then
+                  break
+              fi
+              echo "::warning::nf-test installer attempt ${attempt} failed; retrying in $((attempt * 15))s"
+              sleep $((attempt * 15))
+          done
+          if [ ! -x nf-test ]; then
+              echo "::error::nf-test installer failed after 5 attempts"
+              exit 1
+          fi
           sudo mv nf-test /usr/local/bin/
 
       - name: Run nf-test
