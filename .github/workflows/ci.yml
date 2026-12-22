@@ -35,6 +35,9 @@ jobs:
               -stub \
               --outdir ./results
 
+      - name: Command-line flags take effect
+        run: bash tests/cli_flags.sh
+
   nf-test:
     name: nf-test (stub)
     runs-on: ubuntu-latest

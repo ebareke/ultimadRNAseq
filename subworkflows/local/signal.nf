@@ -43,7 +43,7 @@ workflow SIGNAL {
 
     // BLOW5 copy for the tools that cannot read POD5 (f5c, nanopolish)
     ch_blow5 = Channel.empty()
-    if (params.run_f5c || !params.skip_polya) {
+    if (params.run_f5c.toBoolean() || !params.skip_polya.toBoolean()) {
         FAST5_TO_BLOW5 ( ch_fast5 )
         POD5_TO_BLOW5  ( ch_pod5_native )
         ch_blow5    = FAST5_TO_BLOW5.out.blow5.mix(POD5_TO_BLOW5.out.blow5)
@@ -57,7 +57,7 @@ workflow SIGNAL {
     ch_ubam             = Channel.empty()
     ch_dorado_polya     = Channel.empty()
 
-    if (params.run_dorado) {
+    if (params.run_dorado.toBoolean()) {
         def model_dir = file(params.dorado_model).isDirectory() ? file(params.dorado_model) : []
         DORADO_BASECALLER ( ch_pod5, model_dir )
         ch_ubam = DORADO_BASECALLER.out.bam
@@ -75,7 +75,7 @@ workflow SIGNAL {
         )
     }
 
-    if (params.run_dorado && !params.skip_polya) {
+    if (params.run_dorado.toBoolean() && !params.skip_polya.toBoolean()) {
         DORADO_POLYA ( ch_ubam )
         ch_dorado_polya = DORADO_POLYA.out.polya
         ch_versions     = ch_versions.mix(DORADO_POLYA.out.versions.first())

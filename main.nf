@@ -64,6 +64,15 @@ def validateParams() {
         log.error "Missing required parameter --input (sample sheet CSV)"
         System.exit(1)
     }
+    // `--skip_qc false` on the command line arrives as the STRING "false", which
+    // Groovy treats as true. The workflow reads flags through toBoolean(); here
+    // anything that is not plainly true or false is rejected.
+    params.findAll { name, value -> name ==~ /(run|skip)_.*/ }.each { name, value ->
+        if (!(value.toString() in ['true', 'false'])) {
+            log.error "--${name} must be true or false (got: ${value})"
+            System.exit(1)
+        }
+    }
     if (!(params.mode in ['reference', 'denovo'])) {
         log.error "--mode must be 'reference' or 'denovo' (got: ${params.mode})"
         System.exit(1)

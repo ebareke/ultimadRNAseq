@@ -46,7 +46,7 @@ workflow RESQUIGGLE {
 
     // Nanocompore needs a differently formatted table (read names + samples)
     ch_nanocompore = Channel.empty()
-    if (!params.skip_modifications) {
+    if (!params.skip_modifications.toBoolean()) {
         F5C_EVENTALIGN_NANOCOMPORE ( ch_txome_in, ch_txome_fa )
         ch_nanocompore = F5C_EVENTALIGN_NANOCOMPORE.out.eventalign
     }
@@ -65,7 +65,7 @@ workflow RESQUIGGLE {
 
     // --- Uncalled4 (opt-in): alternative signal-to-reference alignment ------
     ch_uncalled4 = Channel.empty()
-    if (params.run_uncalled4) {
+    if (params.run_uncalled4.toBoolean()) {
         ch_uncalled4_in = ch_fastq.join(ch_pod5).join(ch_txome_bam).join(ch_txome_bai)
         UNCALLED4_ALIGN ( ch_uncalled4_in, ch_txome_fa )
         ch_uncalled4 = UNCALLED4_ALIGN.out.bam

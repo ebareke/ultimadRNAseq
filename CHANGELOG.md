@@ -13,6 +13,9 @@ Found by running every path on public data (ENA PRJEB44511); see
 - **Possible silent data loss:** if minimap2 was killed (for example, out of
   memory), the step could still succeed with a truncated BAM. Such steps now
   fail, and an out-of-memory kill is retried with more memory.
+- **`--skip_x false` skipped the step anyway**, and `--run_x false` switched it
+  on: Nextflow passes command-line values as text. Affected modifications,
+  poly(A) and de novo mode. Values other than true/false are now rejected.
 - ToulligQC crashed on every FASTQ exported from SRA/ENA.
 - `-profile docker` could not pull any `biocontainers/*` image (they are on
   quay.io, not Docker Hub).

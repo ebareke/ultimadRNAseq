@@ -32,7 +32,7 @@ workflow QUANTIFY {
 
     // --- NanoCount (opt-in) -------------------------------------------------
     ch_nanocount = Channel.empty()
-    if (params.run_nanocount) {
+    if (params.run_nanocount.toBoolean()) {
         MINIMAP2_NANOCOUNT ( ch_fastq, ch_txome_fasta )
         NANOCOUNT ( MINIMAP2_NANOCOUNT.out.bam )
         ch_nanocount = NANOCOUNT.out.counts

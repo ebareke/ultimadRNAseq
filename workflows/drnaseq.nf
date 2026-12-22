@@ -49,7 +49,7 @@ workflow DRNASEQ {
         // a sample that is being re-basecalled must not also contribute its supplied
         // FASTQ: that would count every read twice and break the per-sample joins
         .filter { meta, entry -> entry.containsKey('fastq') &&
-                  !(params.run_dorado && (entry.containsKey('pod5_dir') || entry.containsKey('fast5_dir'))) }
+                  !(params.run_dorado.toBoolean() && (entry.containsKey('pod5_dir') || entry.containsKey('fast5_dir'))) }
         .map    { meta, entry -> [ meta, entry.fastq ] }
     ch_fastq = ch_provided_fastq.mix(SIGNAL.out.fastq)
 
@@ -62,7 +62,7 @@ workflow DRNASEQ {
     // ------------------------------------------------------------------------
     // 3. Quality control (spec §5.3)
     // ------------------------------------------------------------------------
-    if (!params.skip_qc) {
+    if (!params.skip_qc.toBoolean()) {
         QC ( ch_fastq, ch_summary )
         ch_versions   = ch_versions.mix(QC.out.versions)
         ch_multiqc_in = ch_multiqc_in.mix(QC.out.multiqc_files)
@@ -82,7 +82,7 @@ workflow DRNASEQ {
     ch_txome_fa   = Channel.empty()
     ch_genome_fa  = Channel.empty()
     ch_gtf        = Channel.empty()
-    if (!params.skip_alignment && (params.fasta || params.transcript_fasta)) {
+    if (!params.skip_alignment.toBoolean() && (params.fasta || params.transcript_fasta)) {
         PREPARE_GENOME ( params.fasta, params.gtf, params.transcript_fasta )
         ALIGN ( ch_fastq, PREPARE_GENOME.out.fasta, PREPARE_GENOME.out.txome )
 
@@ -105,7 +105,7 @@ workflow DRNASEQ {
     // ------------------------------------------------------------------------
     ch_eventalign_txome = Channel.empty()
     ch_eventalign_nc    = Channel.empty()
-    if (params.run_f5c) {
+    if (params.run_f5c.toBoolean()) {
         RESQUIGGLE ( ch_fastq, SIGNAL.out.pod5, SIGNAL.out.blow5,
                      ch_genome_bam, ch_genome_bai, ch_genome_fa,
                      ch_txome_bam,  ch_txome_bai,  ch_txome_fa )
@@ -119,7 +119,7 @@ workflow DRNASEQ {
     //     m6anet + Nanocompore consume the TRANSCRIPTOME-coordinate eventalign;
     //     ELIGOS uses the genome BAM (error-based).
     // ------------------------------------------------------------------------
-    if (!params.skip_modifications) {
+    if (!params.skip_modifications.toBoolean()) {
         MODIFICATIONS ( ch_eventalign_txome, ch_eventalign_nc, ch_txome_fa, params.gtf ? ch_gtf : [], ch_genome_bam, ch_genome_bai, ch_genome_fa )
         ch_versions   = ch_versions.mix(MODIFICATIONS.out.versions)
         ch_multiqc_in = ch_multiqc_in.mix(MODIFICATIONS.out.multiqc_files)
@@ -134,7 +134,7 @@ workflow DRNASEQ {
     // 4d. Poly(A)/poly(U) tail analysis (spec §5.6), opt-in (!skip_polya).
     //     nanopolish polya (alignment-anchored) + tailfindr (raw signal).
     // ------------------------------------------------------------------------
-    if (!params.skip_polya) {
+    if (!params.skip_polya.toBoolean()) {
         POLYA ( ch_fastq, SIGNAL.out.blow5, SIGNAL.out.fast5, ch_txome_bam, ch_txome_bai, ch_txome_fa )
         ch_versions = ch_versions.mix(POLYA.out.versions)
         ch_report   = ch_report.mix(
@@ -147,7 +147,7 @@ workflow DRNASEQ {
     // ------------------------------------------------------------------------
     // 5. Quantification — Salmon (spec §5.4), reference mode only
     // ------------------------------------------------------------------------
-    if (params.mode == 'reference' && !params.skip_quantification) {
+    if (params.mode == 'reference' && !params.skip_quantification.toBoolean()) {
         QUANTIFY ( ch_txome_grp, ch_txome_fa, ch_fastq )
         ch_versions   = ch_versions.mix(QUANTIFY.out.versions)
         ch_multiqc_in = ch_multiqc_in.mix(QUANTIFY.out.multiqc_files)
@@ -159,7 +159,7 @@ workflow DRNASEQ {
     //     RATTLE (reference-free) + StringTie2 (genome-guided, if reference) +
     //     gffcompare characterisation + abundance against the de novo assembly.
     // ------------------------------------------------------------------------
-    if (params.mode == 'denovo' && !params.skip_denovo) {
+    if (params.mode == 'denovo' && !params.skip_denovo.toBoolean()) {
         DENOVO ( ch_fastq, ch_genome_bam, ch_genome_bai, ch_genome_fa, ch_gtf )
         ch_versions = ch_versions.mix(DENOVO.out.versions)
         ch_report   = ch_report.mix(
@@ -180,7 +180,7 @@ workflow DRNASEQ {
             storeDir: "${params.outdir}/pipeline_info"
         )
 
-    if (!params.skip_multiqc) {
+    if (!params.skip_multiqc.toBoolean()) {
         ch_multiqc_config = Channel.fromPath("${projectDir}/assets/multiqc_config.yml", checkIfExists: true)
 
         // ...and fold it into the MultiQC inputs alongside tool reports.
@@ -195,7 +195,7 @@ workflow DRNASEQ {
     // ------------------------------------------------------------------------
     // 7. Run dashboard — self-contained HTML + merged tables (spec §8)
     // ------------------------------------------------------------------------
-    if (!params.skip_report) {
+    if (!params.skip_report.toBoolean()) {
         // human-readable run summary (parameters & provenance) for the report
         def summary_text = """\
             pipeline: directRNA ${workflow.manifest.version}
@@ -204,15 +204,15 @@ workflow DRNASEQ {
             profile: ${workflow.profile}
             input: ${params.input}
             outdir: ${params.outdir}
-            run_dorado: ${params.run_dorado}
-            dorado_model: ${params.run_dorado ? params.dorado_model : 'not used'}
-            run_f5c: ${params.run_f5c}
+            run_dorado: ${params.run_dorado.toBoolean()}
+            dorado_model: ${params.run_dorado.toBoolean() ? params.dorado_model : 'not used'}
+            run_f5c: ${params.run_f5c.toBoolean()}
             fasta: ${params.fasta}
             gtf: ${params.gtf}
             transcript_fasta: ${params.transcript_fasta}
-            skip_modifications: ${params.skip_modifications}
-            skip_polya: ${params.skip_polya}
-            skip_denovo: ${params.skip_denovo}
+            skip_modifications: ${params.skip_modifications.toBoolean()}
+            skip_polya: ${params.skip_polya.toBoolean()}
+            skip_denovo: ${params.skip_denovo.toBoolean()}
             """.stripIndent()
         ch_run_summary = Channel.of(summary_text).collectFile(name: 'run_summary.yml')
 
@@ -222,7 +222,7 @@ workflow DRNASEQ {
             .collectFile(name: 'samples.tsv', newLine: true, sort: true,
                          seed: ['sample', 'condition', 'replicate', 'kit', 'control', 'organism'].join('\t'))
 
-        SUMMARY_REPORT ( ch_report_in, ch_samples_tsv, ch_versions_file, ch_run_summary, params.gtf && !params.skip_alignment ? ch_gtf : [] )
+        SUMMARY_REPORT ( ch_report_in, ch_samples_tsv, ch_versions_file, ch_run_summary, params.gtf && !params.skip_alignment.toBoolean() ? ch_gtf : [] )
     }
 
     emit:
