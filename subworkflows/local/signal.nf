@@ -15,6 +15,8 @@
 include { POD5_CONVERT      } from '../../modules/local/pod5_convert.nf'
 include { DORADO_BASECALLER } from '../../modules/local/dorado_basecaller.nf'
 include { DORADO_SUMMARY    } from '../../modules/local/dorado_summary.nf'
+include { DORADO_POLYA      } from '../../modules/local/dorado_polya.nf'
+include { POD5_TO_BLOW5     } from '../../modules/local/pod5_to_blow5.nf'
 include { SAMTOOLS_FASTQ    } from '../../modules/local/samtools_fastq.nf'
 
 workflow SIGNAL {
@@ -38,10 +40,19 @@ workflow SIGNAL {
 
     ch_pod5 = ch_pod5_native.mix(POD5_CONVERT.out.pod5)
 
+    // BLOW5 copy for the tools that cannot read POD5 (f5c, nanopolish)
+    ch_blow5 = Channel.empty()
+    if (params.run_f5c || !params.skip_polya) {
+        POD5_TO_BLOW5 ( ch_pod5 )
+        ch_blow5    = POD5_TO_BLOW5.out.blow5
+        ch_versions = ch_versions.mix(POD5_TO_BLOW5.out.versions.first())
+    }
+
     // --- 2. basecalling (opt-in) -------------------------------------------
     ch_basecalled_fastq = Channel.empty()
     ch_summary          = Channel.empty()
     ch_ubam             = Channel.empty()
+    ch_dorado_polya     = Channel.empty()
 
     if (params.run_dorado) {
         DORADO_BASECALLER ( ch_pod5 )
@@ -60,7 +71,16 @@ workflow SIGNAL {
         )
     }
 
+    if (params.run_dorado && !params.skip_polya) {
+        DORADO_POLYA ( ch_ubam )
+        ch_dorado_polya = DORADO_POLYA.out.polya
+        ch_versions     = ch_versions.mix(DORADO_POLYA.out.versions.first())
+    }
+
     emit:
+    fast5    = ch_fast5              // [ meta, fast5_dir ] (tailfindr reads FAST5 only)
+    blow5    = ch_blow5              // [ meta, blow5 ]     (f5c, nanopolish)
+    polya    = ch_dorado_polya       // [ meta, tsv.gz ]
     pod5     = ch_pod5               // [ meta, pod5_dir ]  (for f5c, Phase 2.2)
     ubam     = ch_ubam               // [ meta, uBAM ]      (move tables)
     fastq    = ch_basecalled_fastq   // [ meta, fastq.gz ]  (feeds QC/ALIGN/QUANT)

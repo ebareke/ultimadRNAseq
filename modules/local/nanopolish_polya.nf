@@ -8,10 +8,8 @@ process NANOPOLISH_POLYA {
         'biocontainers/nanopolish:0.14.0--h5ca1c30_6' }"
 
     input:
-    // signal_dir is the raw signal. NOTE: nanopolish indexes FAST5/SLOW5;
-    // POD5 is not natively supported — retain FAST5 or convert POD5→slow5
-    // (slow5tools/blue-crab) for real runs. f5c poly-a is the POD5-native option.
-    tuple val(meta), path(fastq), path(signal_dir), path(bam), path(bai)
+    // RNA002 only: nanopolish ships no RNA004 pore model.
+    tuple val(meta), path(fastq), path(blow5), path(bam), path(bai)
     path  fasta
 
     output:
@@ -22,7 +20,7 @@ process NANOPOLISH_POLYA {
     def args   = task.ext.args   ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    nanopolish index -d $signal_dir $fastq
+    nanopolish index --slow5 $blow5 $fastq
 
     nanopolish polya \\
         -t $task.cpus \\

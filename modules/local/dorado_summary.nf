@@ -3,7 +3,7 @@ process DORADO_SUMMARY {
     label 'process_low'
 
     // Container-only: ONT-distributed, no bioconda recipe (see DORADO_BASECALLER).
-    container 'ontresearch/dorado:sha268dcb4cd02093e75cdc58821f8b93719c4255ed'
+    container 'docker.io/ontresearch/dorado:sha268dcb4cd02093e75cdc58821f8b93719c4255ed'
 
     input:
     tuple val(meta), path(bam)

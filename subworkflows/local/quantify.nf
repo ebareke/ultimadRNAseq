@@ -2,7 +2,7 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     QUANTIFY — transcript abundance estimation (spec §5.4)
 
-      Salmon    : alignment-based on the coordinate-sorted transcriptome BAM
+      Salmon    : alignment-based on the query-grouped transcriptome BAM
                   (always, when quantification is enabled).
       NanoCount : ONT-specific EM estimator, opt-in (--run_nanocount). Needs its
                   OWN transcriptome alignment — secondary alignments kept (-N 10)
@@ -17,7 +17,7 @@ include { NANOCOUNT          } from '../../modules/local/nanocount.nf'
 
 workflow QUANTIFY {
     take:
-    ch_txome_bam    // [ meta, transcriptome_bam ]  (coord-sorted, for Salmon)
+    ch_txome_bam    // [ meta, transcriptome_bam ]  (query-grouped: Salmon requirement)
     ch_txome_fasta  // value: transcriptome FASTA (may be empty)
     ch_fastq        // [ meta, fastq ]  (for the NanoCount-specific alignment)
 

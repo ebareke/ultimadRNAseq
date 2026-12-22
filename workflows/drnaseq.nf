@@ -46,7 +46,10 @@ workflow DRNASEQ {
 
     // Reads feeding QC/align/quant = user-provided FASTQ ∪ Dorado-basecalled FASTQ
     ch_provided_fastq = ch_samples
-        .filter { meta, entry -> entry.containsKey('fastq') }
+        // a sample that is being re-basecalled must not also contribute its supplied
+        // FASTQ: that would count every read twice and break the per-sample joins
+        .filter { meta, entry -> entry.containsKey('fastq') &&
+                  !(params.run_dorado && (entry.containsKey('pod5_dir') || entry.containsKey('fast5_dir'))) }
         .map    { meta, entry -> [ meta, entry.fastq ] }
     ch_fastq = ch_provided_fastq.mix(SIGNAL.out.fastq)
 
@@ -75,6 +78,7 @@ workflow DRNASEQ {
     ch_genome_bai = Channel.empty()
     ch_txome_bam  = Channel.empty()
     ch_txome_bai  = Channel.empty()
+    ch_txome_grp  = Channel.empty()
     ch_txome_fa   = Channel.empty()
     ch_genome_fa  = Channel.empty()
     ch_gtf        = Channel.empty()
@@ -86,6 +90,7 @@ workflow DRNASEQ {
         ch_genome_bai = ALIGN.out.genome_bai
         ch_txome_bam  = ALIGN.out.txome_bam
         ch_txome_bai  = ALIGN.out.txome_bai
+        ch_txome_grp  = ALIGN.out.txome_grouped
         ch_txome_fa   = PREPARE_GENOME.out.txome
         ch_genome_fa  = PREPARE_GENOME.out.fasta
         ch_gtf        = PREPARE_GENOME.out.gtf
@@ -99,27 +104,29 @@ workflow DRNASEQ {
     //     transcriptome one is the correct substrate for m6anet / Nanocompore.
     // ------------------------------------------------------------------------
     ch_eventalign_txome = Channel.empty()
+    ch_eventalign_nc    = Channel.empty()
     if (params.run_f5c) {
-        RESQUIGGLE ( ch_fastq, SIGNAL.out.pod5,
+        RESQUIGGLE ( ch_fastq, SIGNAL.out.pod5, SIGNAL.out.blow5,
                      ch_genome_bam, ch_genome_bai, ch_genome_fa,
                      ch_txome_bam,  ch_txome_bai,  ch_txome_fa )
         ch_eventalign_txome = RESQUIGGLE.out.eventalign_txome
+        ch_eventalign_nc    = RESQUIGGLE.out.eventalign_nanocompore
         ch_versions         = ch_versions.mix(RESQUIGGLE.out.versions)
     }
 
     // ------------------------------------------------------------------------
     // 4c. RNA modification detection (spec §5.5), opt-in (!skip_modifications).
     //     m6anet + Nanocompore consume the TRANSCRIPTOME-coordinate eventalign;
-    //     ELIGOS/nanoRMS use the genome BAM (error-based / per-read).
+    //     ELIGOS uses the genome BAM (error-based).
     // ------------------------------------------------------------------------
     if (!params.skip_modifications) {
-        MODIFICATIONS ( ch_eventalign_txome, ch_genome_bam, ch_genome_bai, ch_genome_fa )
+        MODIFICATIONS ( ch_eventalign_txome, ch_eventalign_nc, ch_txome_fa, params.gtf ? ch_gtf : [], ch_genome_bam, ch_genome_bai, ch_genome_fa )
         ch_versions   = ch_versions.mix(MODIFICATIONS.out.versions)
         ch_multiqc_in = ch_multiqc_in.mix(MODIFICATIONS.out.multiqc_files)
         ch_report     = ch_report.mix(
             MODIFICATIONS.out.m6anet_sites.map { meta, f -> f },
             MODIFICATIONS.out.nanocompore.map  { meta, f -> f },
-            MODIFICATIONS.out.nanorms.map      { meta, f -> f }
+            MODIFICATIONS.out.eligos.map       { meta, f -> f }
         )
     }
 
@@ -128,9 +135,10 @@ workflow DRNASEQ {
     //     nanopolish polya (alignment-anchored) + tailfindr (raw signal).
     // ------------------------------------------------------------------------
     if (!params.skip_polya) {
-        POLYA ( ch_fastq, SIGNAL.out.pod5, ch_genome_bam, ch_genome_bai, ch_genome_fa )
+        POLYA ( ch_fastq, SIGNAL.out.blow5, SIGNAL.out.fast5, ch_txome_bam, ch_txome_bai, ch_txome_fa )
         ch_versions = ch_versions.mix(POLYA.out.versions)
         ch_report   = ch_report.mix(
+            SIGNAL.out.polya.map     { meta, f -> f },
             POLYA.out.nanopolish.map { meta, f -> f },
             POLYA.out.tailfindr.map  { meta, f -> f }
         )
@@ -140,7 +148,7 @@ workflow DRNASEQ {
     // 5. Quantification — Salmon (spec §5.4), reference mode only
     // ------------------------------------------------------------------------
     if (params.mode == 'reference' && !params.skip_quantification) {
-        QUANTIFY ( ch_txome_bam, ch_txome_fa, ch_fastq )
+        QUANTIFY ( ch_txome_grp, ch_txome_fa, ch_fastq )
         ch_versions   = ch_versions.mix(QUANTIFY.out.versions)
         ch_multiqc_in = ch_multiqc_in.mix(QUANTIFY.out.multiqc_files)
         ch_report     = ch_report.mix(QUANTIFY.out.nanocount.map { meta, f -> f })

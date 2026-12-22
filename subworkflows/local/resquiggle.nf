@@ -19,12 +19,14 @@
 
 include { F5C_EVENTALIGN as F5C_EVENTALIGN_TXOME  } from '../../modules/local/f5c_eventalign.nf'
 include { F5C_EVENTALIGN as F5C_EVENTALIGN_GENOME } from '../../modules/local/f5c_eventalign.nf'
+include { F5C_EVENTALIGN as F5C_EVENTALIGN_NANOCOMPORE } from '../../modules/local/f5c_eventalign.nf'
 include { UNCALLED4_ALIGN                         } from '../../modules/local/uncalled4_align.nf'
 
 workflow RESQUIGGLE {
     take:
     ch_fastq         // [ meta, fastq ]
-    ch_pod5          // [ meta, pod5_dir ]
+    ch_pod5          // [ meta, pod5_dir ]  (Uncalled4)
+    ch_blow5         // [ meta, blow5 ]     (f5c)
     ch_genome_bam    // [ meta, bam ]
     ch_genome_bai    // [ meta, bai ]
     ch_genome_fa     // value: genome FASTA
@@ -35,16 +37,23 @@ workflow RESQUIGGLE {
     main:
     ch_versions = Channel.empty()
 
-    // --- transcriptome eventalign (for modification calling) ---------------
+    // --- transcriptome eventalign (m6anet) ---------------
     ch_txome_in = ch_fastq
-        .join(ch_pod5)
+        .join(ch_blow5)
         .join(ch_txome_bam)
-        .join(ch_txome_bai)        // [ meta, fastq, pod5, bam, bai ]
+        .join(ch_txome_bai)        // [ meta, fastq, blow5, bam, bai ]
     F5C_EVENTALIGN_TXOME ( ch_txome_in, ch_txome_fa )
+
+    // Nanocompore needs a differently formatted table (read names + samples)
+    ch_nanocompore = Channel.empty()
+    if (!params.skip_modifications) {
+        F5C_EVENTALIGN_NANOCOMPORE ( ch_txome_in, ch_txome_fa )
+        ch_nanocompore = F5C_EVENTALIGN_NANOCOMPORE.out.eventalign
+    }
 
     // --- genome eventalign (generic signal-to-reference) -------------------
     ch_genome_in = ch_fastq
-        .join(ch_pod5)
+        .join(ch_blow5)
         .join(ch_genome_bam)
         .join(ch_genome_bai)
     F5C_EVENTALIGN_GENOME ( ch_genome_in, ch_genome_fa )
@@ -57,13 +66,15 @@ workflow RESQUIGGLE {
     // --- Uncalled4 (opt-in): alternative signal-to-reference alignment ------
     ch_uncalled4 = Channel.empty()
     if (params.run_uncalled4) {
-        UNCALLED4_ALIGN ( ch_txome_in, ch_txome_fa )
+        ch_uncalled4_in = ch_fastq.join(ch_pod5).join(ch_txome_bam).join(ch_txome_bai)
+        UNCALLED4_ALIGN ( ch_uncalled4_in, ch_txome_fa )
         ch_uncalled4 = UNCALLED4_ALIGN.out.bam
         ch_versions  = ch_versions.mix(UNCALLED4_ALIGN.out.versions.first())
     }
 
     emit:
-    eventalign_txome  = F5C_EVENTALIGN_TXOME.out.eventalign    // → m6anet / Nanocompore
+    eventalign_txome  = F5C_EVENTALIGN_TXOME.out.eventalign    // → m6anet
+    eventalign_nanocompore = ch_nanocompore
     eventalign_genome = F5C_EVENTALIGN_GENOME.out.eventalign
     uncalled4         = ch_uncalled4
     versions          = ch_versions

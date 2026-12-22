@@ -12,7 +12,8 @@ process MINIMAP2_ALIGN {
     path  reference
 
     output:
-    tuple val(meta), path("*.bam"),                  emit: bam
+    tuple val(meta), path("${task.ext.prefix ?: meta.id}.bam"), emit: bam
+    tuple val(meta), path("*.qgroup.bam"), optional: true, emit: grouped_bam   // query-grouped, for Salmon
     tuple val(meta), path("*.bai"),  optional: true, emit: bai
     tuple val(meta), path("*.flagstat"),             emit: flagstat
     path  "versions.yml",                            emit: versions
@@ -22,13 +23,18 @@ process MINIMAP2_ALIGN {
     // transcriptome: '-ax map-ont'). Defaults to genome-splice for dRNA.
     def args   = task.ext.args   ?: '-ax splice -uf -k14'
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // Salmon needs all alignments of a read to be adjacent; coordinate sorting
+    // breaks that, so the aligner's own order is kept in a second BAM on request.
+    def to_sorted = task.ext.keep_query_grouped
+        ? "samtools view -b -o ${prefix}.qgroup.bam - && samtools sort -@ $task.cpus -o ${prefix}.bam ${prefix}.qgroup.bam"
+        : "samtools sort -@ $task.cpus -o ${prefix}.bam -"
     """
     minimap2 \\
         -t $task.cpus \\
         $args \\
         $reference \\
         $reads \\
-        | samtools sort -@ $task.cpus -o ${prefix}.bam -
+        | $to_sorted
 
     samtools index -@ $task.cpus ${prefix}.bam
     samtools flagstat ${prefix}.bam > ${prefix}.flagstat
@@ -44,6 +50,7 @@ process MINIMAP2_ALIGN {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.bam
+    ${task.ext.keep_query_grouped ? "touch ${prefix}.qgroup.bam" : ''}
     touch ${prefix}.bam.bai
     echo "0 + 0 mapped (0.00% : N/A)" > ${prefix}.flagstat
     cat <<-END_VERSIONS > versions.yml

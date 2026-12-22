@@ -16,16 +16,13 @@ process TAILFINDR {
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
-    // dna/rna mode: RNA enables poly(A) and poly(U) tail estimation
-    def mode = task.ext.mode ?: 'rna'
     """
     Rscript -e 'library(tailfindr); \\
         df <- find_tails(fast5_dir="${signal_dir}", \\
                          save_dir=".", \\
                          csv_filename="${prefix}.tails.csv", \\
                          num_cores=${task.cpus}, \\
-                         basecall_group="Basecall_1D_000", \\
-                         dna_datatype="${mode}")'
+                         basecall_group="Basecall_1D_000")'
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

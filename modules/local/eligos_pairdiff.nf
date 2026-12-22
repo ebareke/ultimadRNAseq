@@ -10,6 +10,7 @@ process ELIGOS_PAIRDIFF {
     // meta.id = "<test>_vs_<control>"
     tuple val(meta), path(test_bam), path(test_bai), path(control_bam), path(control_bai)
     path  fasta
+    path  gtf   // optional ([]): restricts testing to annotated genes
 
     output:
     tuple val(meta), path("${meta.id}/*.txt"), optional: true, emit: results
@@ -20,9 +21,13 @@ process ELIGOS_PAIRDIFF {
     def args   = task.ext.args   ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    # whole-contig region BED straight from the FASTA (no samtools needed)
-    awk '/^>/{if(name)print name"\\t0\\t"len; name=substr(\$1,2); len=0; next}
+    # BED6 of annotated genes when a GTF is given, otherwise whole contigs
+    if [ -n "$gtf" ]; then
+        awk 'BEGIN{FS=OFS="\\t"} \$3=="gene"{split(\$9,a,"gene_id \\""); split(a[2],b,"\\""); print \$1,\$4-1,\$5,b[1],0,\$7}' $gtf > regions.bed
+    else
+        awk '/^>/{if(name)print name"\\t0\\t"len; name=substr(\$1,2); len=0; next}
              {len+=length(\$0)} END{if(name)print name"\\t0\\t"len}' $fasta > regions.bed
+    fi
 
     mkdir -p ${prefix}
     eligos2 pair_diff_mod \\
