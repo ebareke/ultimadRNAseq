@@ -23,6 +23,8 @@ Found by running every path on public data (ENA PRJEB44511); see
 - ELIGOS and Uncalled4 aborted before starting, because their images have no
   `ps`. `bin/ps` now provides a fallback.
 - Uncalled4 was called with two mutually exclusive output options.
+- Nanocompore's first step always failed: the module created the output folder
+  that Nanocompore insists on creating itself.
 - ToulligQC crashed on every FASTQ exported from SRA/ENA.
 - `-profile docker` could not pull any `biocontainers/*` image (they are on
   quay.io, not Docker Hub).
