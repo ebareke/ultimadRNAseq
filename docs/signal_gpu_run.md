@@ -71,9 +71,13 @@ results_signal/
 - **Transcriptome eventalign** feeds m6anet/Nanocompore (transcript-coordinate
   calls); genome eventalign is also produced. ELIGOS uses the genome
   BAM (basecalling error).
-- POD5 is converted to BLOW5 (blue-crab) for f5c and nanopolish, which cannot
-  read POD5. nanopolish polya runs for RNA002 only; tailfindr is opt-in
+- POD5 is converted to BLOW5 (blue-crab) for f5c, which cannot read
+  POD5. nanopolish polya runs only for RNA002
+  samples supplied as `fast5_dir`; tailfindr is opt-in
   (`--run_tailfindr`) and needs `fast5_dir` input with move tables; Dorado's `pt` tag covers every chemistry.
+- Dorado splits concatenated molecules into new reads with new IDs. These
+  cannot be linked back to the signal file, so f5c and nanopolish skip them
+  (21% of basecalled reads in the validation sample checked).
 - RNA002 data needs Dorado ≤ 0.9.6 and an RNA002 model. `--dorado_model` accepts
   a model name or a local model directory.
 - A sample given with both `fastq` and raw signal is re-basecalled under

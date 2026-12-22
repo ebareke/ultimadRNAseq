@@ -2,7 +2,7 @@ process POD5_TO_BLOW5 {
     tag   "$meta.id"
     label 'process_medium'
 
-    // f5c and nanopolish read FAST5 or SLOW5/BLOW5, never POD5.
+    // f5c reads FAST5 or SLOW5/BLOW5, never POD5.
     conda "bioconda::blue-crab=0.6.0 bioconda::pod5=0.3.44"
     container "${ (workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer') && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/blue-crab:0.6.0--pyh05cac1d_0' :

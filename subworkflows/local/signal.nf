@@ -41,9 +41,9 @@ workflow SIGNAL {
 
     ch_pod5 = ch_pod5_native.mix(POD5_CONVERT.out.pod5)
 
-    // BLOW5 copy for the tools that cannot read POD5 (f5c, nanopolish)
+    // BLOW5 copy for the tools that cannot read POD5 (f5c)
     ch_blow5 = Channel.empty()
-    if (params.run_f5c.toBoolean() || !params.skip_polya.toBoolean()) {
+    if (params.run_f5c.toBoolean()) {
         FAST5_TO_BLOW5 ( ch_fast5 )
         POD5_TO_BLOW5  ( ch_pod5_native )
         ch_blow5    = FAST5_TO_BLOW5.out.blow5.mix(POD5_TO_BLOW5.out.blow5)
@@ -82,8 +82,8 @@ workflow SIGNAL {
     }
 
     emit:
-    fast5    = ch_fast5              // [ meta, fast5_dir ] (tailfindr reads FAST5 only)
-    blow5    = ch_blow5              // [ meta, blow5 ]     (f5c, nanopolish)
+    fast5    = ch_fast5              // [ meta, fast5_dir ] (nanopolish, tailfindr)
+    blow5    = ch_blow5              // [ meta, blow5 ]     (f5c)
     polya    = ch_dorado_polya       // [ meta, tsv.gz ]
     pod5     = ch_pod5               // [ meta, pod5_dir ]  (for f5c, Phase 2.2)
     ubam     = ch_ubam               // [ meta, uBAM ]      (move tables)

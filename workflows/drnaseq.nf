@@ -135,7 +135,7 @@ workflow DRNASEQ {
     //     nanopolish polya (alignment-anchored) + tailfindr (raw signal).
     // ------------------------------------------------------------------------
     if (!params.skip_polya.toBoolean()) {
-        POLYA ( ch_fastq, SIGNAL.out.blow5, SIGNAL.out.fast5, ch_txome_bam, ch_txome_bai, ch_txome_fa )
+        POLYA ( ch_fastq, SIGNAL.out.fast5, ch_txome_bam, ch_txome_bai, ch_txome_fa )
         ch_versions = ch_versions.mix(POLYA.out.versions)
         ch_report   = ch_report.mix(
             SIGNAL.out.polya.map     { meta, f -> f },

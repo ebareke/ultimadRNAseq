@@ -34,7 +34,9 @@ Found by running every path on public data (ENA PRJEB44511); see
 - Salmon was given a coordinate-sorted BAM; it now gets a query-grouped one.
 - A full Dorado model name was read as a local path. Named models are now
   downloaded first, and a failed download stops the run.
-- nanopolish and tailfindr were given POD5, which neither reads.
+- nanopolish and tailfindr were given POD5, which neither reads. nanopolish
+  polya now gets the original FAST5 (with BLOW5 it reports every read as failed
+  and still exits 0), and the step fails if no read's signal could be loaded.
 - m6anet used its RNA002 model for RNA004 samples.
 - A sample with both FASTQ and raw signal was counted twice under `--run_dorado`.
 - StringTie produced nothing when no GTF was supplied.
