@@ -124,7 +124,7 @@ workflow DRNASEQ {
         ch_versions   = ch_versions.mix(MODIFICATIONS.out.versions)
         ch_multiqc_in = ch_multiqc_in.mix(MODIFICATIONS.out.multiqc_files)
         ch_report     = ch_report.mix(
-            MODIFICATIONS.out.m6anet_sites.map { meta, f -> f },
+            MODIFICATIONS.out.m6anet.map       { meta, f -> f },
             MODIFICATIONS.out.nanocompore.map  { meta, f -> f },
             MODIFICATIONS.out.eligos.map       { meta, f -> f }
         )
@@ -165,7 +165,7 @@ workflow DRNASEQ {
         ch_report   = ch_report.mix(
             DENOVO.out.rattle_transcripts.map { meta, f -> f },
             DENOVO.out.stringtie_gtf.map      { meta, f -> f },
-            DENOVO.out.quant.map              { meta, f -> f }
+            DENOVO.out.gffcompare.map         { meta, f -> f }
         )
     }
 
@@ -193,7 +193,7 @@ workflow DRNASEQ {
     }
 
     // ------------------------------------------------------------------------
-    // 7. Unified summary report — Quarto HTML + PDF (spec §8)
+    // 7. Run dashboard — self-contained HTML + merged tables (spec §8)
     // ------------------------------------------------------------------------
     if (!params.skip_report) {
         // human-readable run summary (parameters & provenance) for the report
@@ -205,7 +205,11 @@ workflow DRNASEQ {
             input: ${params.input}
             outdir: ${params.outdir}
             run_dorado: ${params.run_dorado}
+            dorado_model: ${params.run_dorado ? params.dorado_model : 'not used'}
             run_f5c: ${params.run_f5c}
+            fasta: ${params.fasta}
+            gtf: ${params.gtf}
+            transcript_fasta: ${params.transcript_fasta}
             skip_modifications: ${params.skip_modifications}
             skip_polya: ${params.skip_polya}
             skip_denovo: ${params.skip_denovo}
@@ -213,9 +217,12 @@ workflow DRNASEQ {
         ch_run_summary = Channel.of(summary_text).collectFile(name: 'run_summary.yml')
 
         ch_report_in = ch_report.mix(ch_multiqc_in).collect().ifEmpty([])
-        ch_qmd       = Channel.fromPath("${projectDir}/assets/report/report.qmd", checkIfExists: true)
+        ch_samples_tsv = ch_samples
+            .map { meta, entry -> [meta.id, meta.condition, meta.replicate, meta.kit, meta.control, meta.organism].join('\t') }
+            .collectFile(name: 'samples.tsv', newLine: true, sort: true,
+                         seed: ['sample', 'condition', 'replicate', 'kit', 'control', 'organism'].join('\t'))
 
-        SUMMARY_REPORT ( ch_report_in, ch_qmd.collect(), ch_versions_file, ch_run_summary )
+        SUMMARY_REPORT ( ch_report_in, ch_samples_tsv, ch_versions_file, ch_run_summary, params.gtf && !params.skip_alignment ? ch_gtf : [] )
     }
 
     emit:

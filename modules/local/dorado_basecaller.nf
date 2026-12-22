@@ -10,6 +10,7 @@ process DORADO_BASECALLER {
 
     input:
     tuple val(meta), path(pod5_dir)
+    path  model_dir   // local model directory, or [] to download params.dorado_model
 
     output:
     tuple val(meta), path("*.bam"), emit: bam     // unaligned BAM w/ move tables
@@ -19,8 +20,16 @@ process DORADO_BASECALLER {
     // `--device cuda:all` requested implicitly via process_gpu allocation.
     def args   = task.ext.args ?: '--emit-moves --estimate-poly-a'
     def prefix = task.ext.prefix ?: "${meta.id}"
-    def model  = params.dorado_model
+    def model  = model_dir ? model_dir.name : params.dorado_model
     """
+    # The basecaller reads a full model name ('...@v5.1.0') as a local path, so a
+    # named model is downloaded first. A bare speed such as 'sup' is resolved by
+    # Dorado itself.
+    case "$model" in
+        *@*) [ -d "$model" ] || dorado download --model "$model" --models-directory .
+             [ -d "$model" ] || { echo "Dorado model '$model' could not be downloaded. Pass a local directory with --dorado_model /path/to/model." >&2; exit 1; } ;;
+    esac
+
     dorado basecaller \\
         $args \\
         $model \\

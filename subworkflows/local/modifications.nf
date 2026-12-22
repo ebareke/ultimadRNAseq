@@ -102,8 +102,8 @@ workflow MODIFICATIONS {
     ch_versions = ch_versions.mix(ELIGOS_PAIRDIFF.out.versions.first())
 
     emit:
-    m6anet_sites  = M6ANET.out.sites
-    nanocompore   = NANOCOMPORE_SAMPCOMP.out.results
+    m6anet        = M6ANET.out.results
+    nanocompore   = NANOCOMPORE_SAMPCOMP.out.outdir
     eligos        = ELIGOS_PAIRDIFF.out.outdir
     multiqc_files = ch_multiqc_in
     versions      = ch_versions

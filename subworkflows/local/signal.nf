@@ -55,7 +55,8 @@ workflow SIGNAL {
     ch_dorado_polya     = Channel.empty()
 
     if (params.run_dorado) {
-        DORADO_BASECALLER ( ch_pod5 )
+        def model_dir = file(params.dorado_model).isDirectory() ? file(params.dorado_model) : []
+        DORADO_BASECALLER ( ch_pod5, model_dir )
         ch_ubam = DORADO_BASECALLER.out.bam
 
         DORADO_SUMMARY ( ch_ubam )
