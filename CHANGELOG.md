@@ -20,6 +20,9 @@ Found by running every path on public data (ENA PRJEB44511); see
   opt-in (`--run_tailfindr`), because it rejects FAST5 without move tables.
 - De novo mode could not finish: Salmon got a sorted BAM, and gffcompare's
   accuracy summary was left out of the results.
+- ELIGOS and Uncalled4 aborted before starting, because their images have no
+  `ps`. `bin/ps` now provides a fallback.
+- Uncalled4 was called with two mutually exclusive output options.
 - ToulligQC crashed on every FASTQ exported from SRA/ENA.
 - `-profile docker` could not pull any `biocontainers/*` image (they are on
   quay.io, not Docker Hub).

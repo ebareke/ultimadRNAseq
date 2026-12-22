@@ -10,7 +10,7 @@ FROM python:3.11-slim
 ARG UNCALLED4_VERSION=4.1.0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        build-essential zlib1g-dev libbz2-dev liblzma-dev \
+        procps build-essential zlib1g-dev libbz2-dev liblzma-dev \
     && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --no-cache-dir "uncalled4==${UNCALLED4_VERSION}"
