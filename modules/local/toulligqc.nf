@@ -24,7 +24,8 @@ process TOULLIGQC {
     # e.g. every SRA/ENA-exported FASTQ ("@run.1 name length=404"). Drop those
     # words in a temporary copy; reads and qualities are untouched.
     reads=$fastq
-    if gzip -cdf $fastq | head -n 1 | awk -F'[ ]' '{for(i=2;i<=NF;i++) if(split(\$i,a,"=")!=2) bad=1} END{exit !bad}'; then
+    first=\$(gzip -cdf $fastq | head -n 1 || true)   # head closes the pipe early
+    if echo "\$first" | awk -F'[ ]' '{for(i=2;i<=NF;i++) if(split(\$i,a,"=")!=2) bad=1} END{exit !bad}'; then
         gzip -cdf $fastq \\
             | awk -F'[ ]' 'NR%4==1{h=\$1; for(i=2;i<=NF;i++) if(split(\$i,a,"=")==2) h=h" "\$i; print h; next} {print}' \\
             | gzip -1 -c > clean_headers.fastq.gz

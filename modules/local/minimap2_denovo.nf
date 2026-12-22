@@ -19,9 +19,12 @@ process MINIMAP2_DENOVO {
     script:
     def args   = task.ext.args   ?: '-ax map-ont'
     def prefix = task.ext.prefix ?: "${meta.id}"
+    // bound samtools' sort buffers so that they and the aligner share task.memory
+    def sort_mem = Math.max(128, (task.memory ? task.memory.toMega() : 4096).intdiv(5 * task.cpus)) + 'M'
     """
     minimap2 -t $task.cpus $args $transcripts $reads \\
-        | samtools sort -@ $task.cpus -o ${prefix}.denovo.bam -
+        | samtools sort -@ $task.cpus -m $sort_mem -o ${prefix}.denovo.bam - \\
+        || { rc=("\${PIPESTATUS[@]}"); [ "\${rc[0]}" -ne 0 ] && exit "\${rc[0]}"; exit 1; }   # 137 = out of memory: retried
     samtools index -@ $task.cpus ${prefix}.denovo.bam
 
     cat <<-END_VERSIONS > versions.yml

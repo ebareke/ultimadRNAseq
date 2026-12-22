@@ -25,16 +25,20 @@ process MINIMAP2_ALIGN {
     def prefix = task.ext.prefix ?: "${meta.id}"
     // Salmon needs all alignments of a read to be adjacent; coordinate sorting
     // breaks that, so the aligner's own order is kept in a second BAM on request.
-    def to_sorted = task.ext.keep_query_grouped
-        ? "samtools view -b -o ${prefix}.qgroup.bam - && samtools sort -@ $task.cpus -o ${prefix}.bam ${prefix}.qgroup.bam"
-        : "samtools sort -@ $task.cpus -o ${prefix}.bam -"
+    // bound samtools' sort buffers so that they and the aligner share task.memory
+    def sort_mem = Math.max(128, (task.memory ? task.memory.toMega() : 4096).intdiv(5 * task.cpus)) + 'M'
+    def keep = task.ext.keep_query_grouped
+    def sink = keep ? "samtools view -b -o ${prefix}.qgroup.bam -" : "samtools sort -@ $task.cpus -m $sort_mem -o ${prefix}.bam -"
+    def sort = keep ? "samtools sort -@ $task.cpus -m $sort_mem -o ${prefix}.bam ${prefix}.qgroup.bam" : ''
     """
     minimap2 \\
         -t $task.cpus \\
         $args \\
         $reference \\
         $reads \\
-        | $to_sorted
+        | $sink \\
+        || { rc=("\${PIPESTATUS[@]}"); [ "\${rc[0]}" -ne 0 ] && exit "\${rc[0]}"; exit 1; }   # 137 = out of memory: retried
+    $sort
 
     samtools index -@ $task.cpus ${prefix}.bam
     samtools flagstat ${prefix}.bam > ${prefix}.flagstat

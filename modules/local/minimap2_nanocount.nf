@@ -22,7 +22,8 @@ process MINIMAP2_NANOCOUNT {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     minimap2 -t $task.cpus $args $transcriptome $reads \\
-        | samtools view -@ $task.cpus -bh -o ${prefix}.nanocount.bam -
+        | samtools view -@ $task.cpus -bh -o ${prefix}.nanocount.bam - \\
+        || { rc=("\${PIPESTATUS[@]}"); [ "\${rc[0]}" -ne 0 ] && exit "\${rc[0]}"; exit 1; }   # 137 = out of memory: retried
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

@@ -10,6 +10,10 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Found by running every path on public data (ENA PRJEB44511); see
 `docs/validation.md`.
 
+- **Possible silent data loss:** if minimap2 was killed (for example, out of
+  memory), the step could still succeed with a truncated BAM. Such steps now
+  fail, and an out-of-memory kill is retried with more memory.
+- ToulligQC crashed on every FASTQ exported from SRA/ENA.
 - `-profile docker` could not pull any `biocontainers/*` image (they are on
   quay.io, not Docker Hub).
 - f5c was called with `--pod5`, which it does not have. POD5 is now converted
