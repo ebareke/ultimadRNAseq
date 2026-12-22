@@ -2,7 +2,7 @@
 
 The full raw-signal run: basecalling with **Dorado on GPU**, signal-to-reference
 event alignment with **f5c**, then **RNA modification** detection (m6anet,
-Nanocompore, ELIGOS, nanoRMS) and **poly(A)** tail analysis (nanopolish,
+Nanocompore, ELIGOS) and **poly(A)** tail analysis (nanopolish,
 tailfindr). Use this once you have raw signal and want the epitranscriptomic /
 tail outputs that FASTQ entry cannot produce.
 
@@ -62,16 +62,21 @@ results_signal/
 ├── signal/f5c/<sample>/
 │   ├── transcriptome/              # eventalign → m6anet / Nanocompore
 │   └── genome/                     # eventalign (generic)
-├── modifications/{m6anet,nanocompore,eligos,nanorms}/
-└── polya/{nanopolish,tailfindr}/
+├── modifications/{m6anet,nanocompore,eligos}/
+└── polya/{dorado,nanopolish,tailfindr}/
 ```
 
 ## Notes
 
 - **Transcriptome eventalign** feeds m6anet/Nanocompore (transcript-coordinate
-  calls); genome eventalign is also produced. ELIGOS and nanoRMS use the genome
-  BAM (basecalling-error / per-read signal).
-- nanopolish & tailfindr target **FAST5/SLOW5**; with POD5 input, retain FAST5
-  or convert POD5→slow5 (or use f5c `poly-a`, the POD5-native alternative).
+  calls); genome eventalign is also produced. ELIGOS uses the genome
+  BAM (basecalling error).
+- POD5 is converted to BLOW5 (blue-crab) for f5c and nanopolish, which cannot
+  read POD5. nanopolish polya runs for RNA002 only; tailfindr runs only for
+  samples supplied as `fast5_dir`; Dorado's `pt` tag covers every chemistry.
+- RNA002 data needs Dorado ≤ 0.9.6 and an RNA002 model. `--dorado_model` accepts
+  a model name or a local model directory.
+- A sample given with both `fastq` and raw signal is re-basecalled under
+  `--run_dorado`; its supplied FASTQ is then ignored.
 - Wiring can be checked without GPU/data first:
   `nextflow run . -profile test_signal -stub-run --outdir results`.

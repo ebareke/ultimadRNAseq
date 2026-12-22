@@ -30,7 +30,7 @@ detection and poly(A) tail analysis, with HTML/PDF reporting and a GUI.
 | Signal / basecalling | Dorado (GPU), f5c, pod5 |
 | QC | NanoPlot, ToulligQC, pycoQC, MultiQC |
 | Alignment / quant | Minimap2 (splice + map-ont), Salmon, NanoCount (opt-in) |
-| RNA modifications | m6anet, Nanocompore, ELIGOS, nanoRMS |
+| RNA modifications | m6anet, Nanocompore, ELIGOS |
 | Poly(A)/(U) | nanopolish polya, tailfindr |
 | De novo | RATTLE, StringTie2, gffcompare |
 | Reporting | MultiQC + Quarto HTML/PDF + Streamlit GUI |

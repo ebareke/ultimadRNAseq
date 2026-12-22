@@ -28,7 +28,7 @@ docker run --rm -p 8501:8501 -v "$PWD/results:/results" \
 |-----|-----------|------|
 | Overview | `pipeline_info/`, `report/`, `multiqc/` | §8, §11 |
 | Quantification | `quantification/salmon/*/quant.sf`, `denovo/quantification/*` | §5.4, §5.7 |
-| Modifications | `modifications/{m6anet,nanocompore,eligos,nanorms}/` | §5.5 |
+| Modifications | `modifications/{m6anet,nanocompore,eligos}/` | §5.5 |
 | Poly(A) | `polya/{nanopolish,tailfindr}/` | §5.6 |
 | De novo | `denovo/{rattle,stringtie}/` | §5.7 |
 

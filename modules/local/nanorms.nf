@@ -1,3 +1,5 @@
+// NOT CONNECTED to any workflow. The flags below do not exist in
+// per_read/get_features.py, and the published image cannot import `tombo`.
 process NANORMS {
     tag   "$meta.id"
     label 'process_medium'

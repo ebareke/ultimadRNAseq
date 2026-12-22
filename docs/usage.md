@@ -76,8 +76,8 @@ local (absolute, or relative to the launch dir / project dir) or remote URLs
 | `--run_dorado` | false | basecall POD5/FAST5 with Dorado (GPU) |
 | `--run_f5c` | false | f5c event alignment (needed by m6anet/Nanocompore) |
 | `--run_uncalled4` | false | Uncalled4 signal-to-reference alignment (alt. to f5c) |
-| `--skip_modifications` | true | m6anet, Nanocompore, ELIGOS, nanoRMS |
-| `--skip_polya` | true | nanopolish polya, tailfindr |
+| `--skip_modifications` | true | m6anet, Nanocompore, ELIGOS |
+| `--skip_polya` | true | Dorado `pt` tag, nanopolish polya (RNA002), tailfindr (FAST5 input) |
 | `--skip_denovo` | true | RATTLE/StringTie2 (denovo mode) |
 | `--skip_multiqc` / `--skip_report` | false | aggregate reports |
 
@@ -90,6 +90,8 @@ those stages produce no tasks.
 |---------|---------|
 | `standard` | local + conda (excludes the container-only tools, below) |
 | `docker` | local + Docker |
+| `emulate_amd64` | add to `docker` on Apple Silicon / arm64 hosts (images are amd64) |
+| `apple_metal` | run Dorado natively on the Apple GPU; needs `dorado` on PATH |
 | `apptainer` / `singularity` | container engine for HPC |
 | `slurm` / `hpc` | SLURM executor (`hpc` = SLURM + Apptainer) |
 | `test` / `test_signal` / `test_denovo` | tiny stub datasets for each path |
@@ -106,7 +108,7 @@ Combine engine + intent, e.g. `-profile sgnex,hpc` or `-profile signal,hpc`.
 ├── signal/{dorado,fastq,f5c}/          # with --run_dorado/--run_f5c
 ├── alignment/{genome,transcriptome}/
 ├── quantification/salmon/
-├── modifications/{m6anet,nanocompore,eligos,nanorms}/
+├── modifications/{m6anet,nanocompore,eligos}/
 ├── polya/{nanopolish,tailfindr}/
 ├── denovo/{rattle,stringtie,gffcompare,quantification}/   # denovo mode
 ├── multiqc/multiqc_report.html

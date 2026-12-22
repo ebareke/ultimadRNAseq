@@ -5,6 +5,39 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed: real-tool execution
+
+Found by running every path on public data (ENA PRJEB44511); see
+`docs/validation.md`.
+
+- `-profile docker` could not pull any `biocontainers/*` image (they are on
+  quay.io, not Docker Hub).
+- f5c was called with `--pod5`, which it does not have. POD5 is now converted
+  to BLOW5; `--pore` follows the sample's kit.
+- m6anet and Nanocompore shared one eventalign table although they need
+  different columns. Each now gets its own.
+- Nanocompore was given the genome FASTA with transcriptome coordinates.
+- Salmon was given a coordinate-sorted BAM; it now gets a query-grouped one.
+- A full Dorado model name was read as a local path. Named models are now
+  downloaded first, and a failed download stops the run.
+- nanopolish and tailfindr were given POD5, which neither reads.
+- m6anet used its RNA002 model for RNA004 samples.
+- A sample with both FASTQ and raw signal was counted twice under `--run_dorado`.
+- StringTie produced nothing when no GTF was supplied.
+- Gzipped references are unpacked once for the tools that cannot read gzip.
+
+### Added
+
+- Data dashboard and merged tables (`report/`), replacing a report that only
+  counted files.
+- `emulate_amd64` and `apple_metal` profiles; Dorado poly(A) table.
+- CI job running the real tools in Docker, and dashboard unit tests.
+
+### Removed
+
+- nanoRMS from the workflow: its module flags were not real and its image
+  cannot start.
+
 ### Fixed — documentation accuracy pass
 
 Reviewed README, `docs/`, `wiki/` and the help text against what the code

@@ -39,7 +39,7 @@ provenance.
 | Quality control | **NanoPlot**, **ToulligQC**, **pycoQC**, **MultiQC** |
 | Alignment | **Minimap2** (splice-aware genome + `map-ont` transcriptome) |
 | Quantification | **Salmon**; **NanoCount** (opt-in, ONT EM estimator) |
-| RNA modifications (opt-in) | **m6anet**, **Nanocompore**, **ELIGOS**, **nanoRMS** (replicate-aware contrasts) |
+| RNA modifications (opt-in) | **m6anet**, **Nanocompore**, **ELIGOS** (replicate-aware contrasts) |
 | Poly(A)/(U) (opt-in) | **nanopolish polya**, **tailfindr** |
 | De novo discovery | **RATTLE** (reference-free), **StringTie2** + **gffread** + **gffcompare** |
 | Reporting | **MultiQC** + unified **Quarto** HTML/PDF report + **Streamlit** GUI |
