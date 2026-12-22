@@ -1,6 +1,11 @@
 <!-- commit: e7e3750 -->
 # Handoff — ultimadRNAseq (`directRNA`)
 
+> **Update, December 2026.** The signal, de novo and container routes described
+> below as never executed have now run on real data. See `CHANGELOG.md`
+> (Unreleased) for what was broken and `docs/validation.md` for what is and is
+> not confirmed. Where this file disagrees with those, they are right.
+
 > Written for the next agent/session. Everything described here is **already merged
 > to `main`** (`e7e3750`); there is no in-flight branch. `baer/blissful-allen-kmr948`
 > was merged via PR #1 and can be deleted.

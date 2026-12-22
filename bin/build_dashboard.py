@@ -335,7 +335,7 @@ def main():
         if key:
             s = sorted((r for r in R if num(r[key]) is not None), key=lambda r: num(r[key]))[:15]
             add(table(["Transcript", "Position", "k-mer", key], [[r["ref_id"], r["pos"], r["ref_kmer"], Raw(f"{num(r[key]):.2e}")] for r in s], f"15 positions with the lowest {key}"))
-    for f in [x for x in find(".txt") if "baseExt" in os.path.basename(x) and "combine" in os.path.basename(x)] or [x for x in find(".txt") if "baseExt" in os.path.basename(x)]:
+    for f in find("_combine.txt"):
         any_mod = True
         n_all = n_sig = 0
         for r in rows(f):

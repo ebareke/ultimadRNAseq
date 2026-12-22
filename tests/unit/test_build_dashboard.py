@@ -33,6 +33,9 @@ class EndToEnd(unittest.TestCase):
             put(r, f"in/{i}/{s}/quant.sf", f"Name\tLength\tEffectiveLength\tTPM\tNumReads\nT1\t9\t9\t{a}\t{a}\nT2\t9\t9\t{b}\t{b}\n")
             put(r, f"in/f{i}/{s}.genome.flagstat", "90 + 0 in total (QC-passed reads + QC-failed reads)\n80 + 0 primary\n70 + 0 mapped (77% : N/A)\n60 + 0 primary mapped (75.00% : N/A)\n")
         put(r, "in/9/A.polya.tsv.gz", "readname\tpolya_length\tqc_tag\nr1\t50\tPASS\nr2\t500\tSUFFCLIP\nr3\t70\tPASS\n")
+        head = "chrom\tstart_loc\toddR\tpval\tadjPval\n"
+        put(r, "in/8/KO_vs_control/x_combine.txt", head + "I\t5\t3.0\t0.001\t0.01\nI\t9\t2.0\t0.001\t0.01\nI\t12\t9\t0.01\t0.2\n")
+        put(r, "in/8/KO_vs_control/x_baseExt0.txt", head + "I\t5\t3.0\t0.001\t0.01\n")
         subprocess.run([sys.executable, str(SCRIPT), "--inputs", r + "/in", "--samples", r + "/samples.tsv",
                         "--gtf", r + "/ref.gtf", "--out", r + "/o.html", "--tables", r + "/tables"], check=True)
         self.page = open(r + "/o.html").read()
@@ -57,8 +60,13 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(float(self.tsv("polya_summary.tsv")[0]["median"]), 60)
 
     def test_missing_sections_are_stated_and_text_is_escaped(self):
-        self.assertIn("Modification detection was not run", self.page)
+        self.assertIn("No read QC output in this run.", self.page)
         self.assertNotIn("ye<ast", self.page)
+
+
+    def test_eligos_uses_the_combined_table_and_both_thresholds(self):
+        self.assertIn("<td>x_combine.txt</td><td>3</td><td>1</td>", self.page)
+        self.assertNotIn("baseExt0", self.page)
 
 
 if __name__ == "__main__":
