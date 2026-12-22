@@ -36,6 +36,7 @@ process ELIGOS_PAIRDIFF {
         -reg regions.bed \\
         -ref $fasta \\
         -t $task.cpus \\
+        --sub_bam_dir eligos_scratch \\
         -o ${prefix} \\
         $args
 
