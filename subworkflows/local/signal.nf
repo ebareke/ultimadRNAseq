@@ -16,6 +16,7 @@ include { POD5_CONVERT      } from '../../modules/local/pod5_convert.nf'
 include { DORADO_BASECALLER } from '../../modules/local/dorado_basecaller.nf'
 include { DORADO_SUMMARY    } from '../../modules/local/dorado_summary.nf'
 include { DORADO_POLYA      } from '../../modules/local/dorado_polya.nf'
+include { FAST5_TO_BLOW5    } from '../../modules/local/fast5_to_blow5.nf'
 include { POD5_TO_BLOW5     } from '../../modules/local/pod5_to_blow5.nf'
 include { SAMTOOLS_FASTQ    } from '../../modules/local/samtools_fastq.nf'
 
@@ -43,9 +44,11 @@ workflow SIGNAL {
     // BLOW5 copy for the tools that cannot read POD5 (f5c, nanopolish)
     ch_blow5 = Channel.empty()
     if (params.run_f5c || !params.skip_polya) {
-        POD5_TO_BLOW5 ( ch_pod5 )
-        ch_blow5    = POD5_TO_BLOW5.out.blow5
-        ch_versions = ch_versions.mix(POD5_TO_BLOW5.out.versions.first())
+        FAST5_TO_BLOW5 ( ch_fast5 )
+        POD5_TO_BLOW5  ( ch_pod5_native )
+        ch_blow5    = FAST5_TO_BLOW5.out.blow5.mix(POD5_TO_BLOW5.out.blow5)
+        ch_versions = ch_versions.mix(FAST5_TO_BLOW5.out.versions.first(),
+                                      POD5_TO_BLOW5.out.versions.first())
     }
 
     // --- 2. basecalling (opt-in) -------------------------------------------
