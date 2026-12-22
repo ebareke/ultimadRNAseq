@@ -379,10 +379,10 @@ def main():
         for n in names:
             nr = sum(l.startswith(">") for l in open(ra[n])) if n in ra else None
             ns = sum("\ttranscript\t" in l for l in open(sg[n])) if n in sg else None
-            b.append([n, nr, ns, *sens(n, "Transcript"), *sens(n, "Locus")])
-        write("denovo_summary.tsv", ["sample", "rattle_transcripts", "stringtie_transcripts", "transcript_sensitivity", "transcript_precision", "locus_sensitivity", "locus_precision"], b)
-        add("<h2>Transcript discovery</h2><p class=\"mut\">Sensitivity and precision: gffcompare, StringTie models against the supplied annotation.</p>" +
-            table(["Sample", "RATTLE transcripts", "StringTie transcripts", "Transcript sens. %", "Transcript prec. %", "Locus sens. %", "Locus prec. %"], b))
+            b.append([n, nr, ns, *sens(n, "Intron chain"), *sens(n, "Transcript"), *sens(n, "Locus")])
+        write("denovo_summary.tsv", ["sample", "rattle_transcripts", "stringtie_transcripts", "intron_chain_sensitivity", "intron_chain_precision", "transcript_sensitivity", "transcript_precision", "locus_sensitivity", "locus_precision"], b)
+        add("<h2>Transcript discovery</h2><p class=\"mut\">Sensitivity and precision: gffcompare, StringTie models against the supplied annotation. Intron-chain level compares splice structure only; transcript and locus level also require matching ends for single-exon models.</p>" +
+            table(["Sample", "RATTLE transcripts", "StringTie transcripts", "Intron chain sens. %", "Intron chain prec. %", "Transcript sens. %", "Transcript prec. %", "Locus sens. %", "Locus prec. %"], b))
 
     # provenance ------------------------------------------------------------
     run = []
