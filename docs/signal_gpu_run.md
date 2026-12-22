@@ -11,7 +11,7 @@ tail outputs that FASTQ entry cannot produce.
 - HPC with SLURM, a **GPU partition**, and **Apptainer** (Dorado needs CUDA;
   Apptainer runs with `--nv` — set in `conf/signal.config`)
 - **Java 17**, **Nextflow ≥24.04**
-- Custom containers built & pushed (RATTLE/tailfindr/nanoRMS — see
+- Custom containers built & pushed (tailfindr/Uncalled4; see
   [containers.md](containers.md)); Dorado image (`ontresearch/dorado`)
 - Raw signal as **POD5** (preferred) or **FAST5** (auto-converted to POD5)
 

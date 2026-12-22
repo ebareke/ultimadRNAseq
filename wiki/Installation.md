@@ -43,6 +43,6 @@ nextflow run . -profile test -stub-run --outdir results   # smoke test
 ## Custom containers
 
 A few tools have no Bioconda recipe and ship as buildable images under
-`containers/`: **tailfindr**, **nanoRMS** and **Uncalled4**. Build & push them
+`containers/`: **tailfindr** and **Uncalled4**. Build & push them
 once — see [[Containers]]. (ELIGOS and Dorado are container-only too, but use
 upstream images; RATTLE *is* on Bioconda.)

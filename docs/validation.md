@@ -48,7 +48,7 @@ Requires Nextflow ≥24.04 and Java 17 (see [environment.md](environment.md)).
 | `minimap2_align.nf.test` | ✅ pass |
 | `nanocount.nf.test` | ✅ pass |
 
-All 6 stub-level tests pass on the CI matrix — Nextflow **24.10.5** and
+All 8 stub-level tests pass — Nextflow **24.10.5** and
 **`latest-stable`** — on Temurin 17. Beyond the stub layer, the reference path
 has been run end-to-end with real tools (conda/bioconda) on the bundled
 fixtures: all reads map, and Salmon and NanoCount both recover the fixtures'

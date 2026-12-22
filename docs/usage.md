@@ -113,7 +113,7 @@ Combine engine + intent, e.g. `-profile sgnex,hpc` or `-profile signal,hpc`.
 ├── polya/{nanopolish,tailfindr}/
 ├── denovo/{rattle,stringtie,gffcompare,quantification}/   # denovo mode
 ├── multiqc/multiqc_report.html
-├── report/directRNA_report.{html,pdf}
+├── report/{directRNA_report.html,tables/}   # dashboard + merged tables
 └── pipeline_info/                      # versions, timeline, trace, DAG
 ```
 
@@ -138,7 +138,7 @@ streamlit run gui/app.py -- --results <outdir>
 - **Java/Nextflow version errors** → see [environment.md](environment.md).
 - **Config parse errors on old Nextflow** → requires ≥24.04 (strict parser +
   `resourceLimits`).
-- **Container-only tools fail under `standard`** → tailfindr, nanoRMS,
+- **Container-only tools fail under `standard`** → tailfindr,
   Uncalled4, ELIGOS and Dorado have no Bioconda recipe; use
   `-profile docker`/`apptainer`. (RATTLE *is* on Bioconda, so de novo mode
   works under `standard`.)

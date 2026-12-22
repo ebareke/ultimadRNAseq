@@ -20,7 +20,7 @@ submission scripts: `assets/run_sgnex.slurm`, `assets/run_signal_gpu.slurm`.
 - **Bioconda tools** (incl. RATTLE) use the **Galaxy-depot Singularity** image
   directly under `-profile apptainer`/`hpc` — no Docker→SIF conversion at run
   time (the modules recognise the `apptainer` engine, not only `singularity`).
-- **Custom tools** without a Bioconda recipe — **tailfindr**, **nanoRMS**,
+- **Custom tools** without a Bioconda recipe — **tailfindr**, nanoRMS (not used by the workflow),
   **Uncalled4**, **ELIGOS** — use a Docker image that Apptainer
   pulls/converts automatically, or you can pre-seed prebuilt SIFs from GHCR.
 - **Dorado** uses the ONT image; pulled the same way.

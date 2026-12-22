@@ -24,7 +24,7 @@
 | De novo | StringTie2 | `stringtie2.nf` | biocontainers |
 | De novo | gffread / gffcompare | `gffread.nf`, `gffcompare.nf` | biocontainers |
 | Report | MultiQC | `multiqc.nf` | biocontainers |
-| Report | Quarto | `summary_report.nf` | `quarto-dev/quarto` |
+| Dashboard | `bin/build_dashboard.py` | `summary_report.nf` | biocontainer (MultiQC image) |
 
 ## Notes
 
@@ -36,7 +36,7 @@
   the background. Each test condition is compared against the control group —
   Nanocompore via replicate file-lists, ELIGOS via per-condition merged
   BAMs (`samtools merge`).
-- **Container-only tools** (tailfindr, nanoRMS, Uncalled4, ELIGOS, Dorado) have
+- **Container-only tools** (tailfindr, Uncalled4, ELIGOS, Dorado) have
   no Bioconda recipe — use a container engine, not the conda `standard`
   profile. RATTLE *is* on Bioconda, so de novo mode also runs under `standard`.
   See [[Containers]].

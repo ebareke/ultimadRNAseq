@@ -68,7 +68,7 @@ results_sgnex/
 ├── alignment/{genome,transcriptome}/      # Minimap2 BAMs + flagstat
 ├── quantification/salmon/<sample>/        # quant.sf
 ├── multiqc/multiqc_report.html            # aggregated QC
-├── report/directRNA_report.{html,pdf}     # unified summary
+├── report/{directRNA_report.html,tables/}   # dashboard + merged tables
 └── pipeline_info/                         # versions, timeline, trace, DAG
 ```
 

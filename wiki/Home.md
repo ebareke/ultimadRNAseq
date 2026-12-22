@@ -8,7 +8,7 @@
 A reproducible **Nextflow (DSL2)** platform for **Oxford Nanopore Direct RNA
 Sequencing** analysis — reference-guided and de novo, from raw signal or
 basecalled reads, through QC, alignment, quantification, RNA-modification
-detection and poly(A) tail analysis, with HTML/PDF reporting and a GUI.
+detection and poly(A) tail analysis, with an HTML dashboard and a GUI.
 
 ## Contents
 
@@ -33,7 +33,7 @@ detection and poly(A) tail analysis, with HTML/PDF reporting and a GUI.
 | RNA modifications | m6anet, Nanocompore, ELIGOS |
 | Poly(A)/(U) | nanopolish polya, tailfindr |
 | De novo | RATTLE, StringTie2, gffcompare |
-| Reporting | MultiQC + Quarto HTML/PDF + Streamlit GUI |
+| Reporting | MultiQC + HTML dashboard + Streamlit GUI |
 | Deploy | Docker, Apptainer/Singularity; local, SLURM, cloud |
 | Validation | nf-test (unit + pipeline), CI |
 
