@@ -17,11 +17,11 @@ process TAILFINDR {
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    Rscript -e 'library(tailfindr); \\
-        df <- find_tails(fast5_dir="${signal_dir}", \\
-                         save_dir=".", \\
-                         csv_filename="${prefix}.tails.csv", \\
-                         num_cores=${task.cpus}, \\
+    Rscript -e 'library(tailfindr);
+        df <- find_tails(fast5_dir="${signal_dir}",
+                         save_dir=".",
+                         csv_filename="${prefix}.tails.csv",
+                         num_cores=${task.cpus},
                          basecall_group="Basecall_1D_000")'
 
     cat <<-END_VERSIONS > versions.yml

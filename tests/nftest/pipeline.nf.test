@@ -28,6 +28,7 @@ nextflow_pipeline {
                 run_f5c            = true
                 skip_modifications = false
                 skip_polya         = false
+                run_tailfindr      = true
             }
         }
         then {

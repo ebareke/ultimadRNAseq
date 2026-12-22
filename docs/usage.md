@@ -77,7 +77,8 @@ local (absolute, or relative to the launch dir / project dir) or remote URLs
 | `--run_f5c` | false | f5c event alignment (needed by m6anet/Nanocompore) |
 | `--run_uncalled4` | false | Uncalled4 signal-to-reference alignment (alt. to f5c) |
 | `--skip_modifications` | true | m6anet, Nanocompore, ELIGOS |
-| `--skip_polya` | true | Dorado `pt` tag, nanopolish polya (RNA002), tailfindr (FAST5 input) |
+| `--skip_polya` | true | Dorado `pt` tag, nanopolish polya (RNA002) |
+| `--run_tailfindr` | false | also run tailfindr. Needs `fast5_dir` input basecalled by standalone Guppy with move tables; MinKNOW live-basecalled FAST5 are rejected by tailfindr |
 | `--skip_denovo` | true | RATTLE/StringTie2 (denovo mode) |
 | `--skip_multiqc` / `--skip_report` | false | aggregate reports |
 

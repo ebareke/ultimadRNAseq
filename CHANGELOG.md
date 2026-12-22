@@ -16,6 +16,10 @@ Found by running every path on public data (ENA PRJEB44511); see
 - **`--skip_x false` skipped the step anyway**, and `--run_x false` switched it
   on: Nextflow passes command-line values as text. Affected modifications,
   poly(A) and de novo mode. Values other than true/false are now rejected.
+- tailfindr's R call had a syntax error and could never run. It is now fixed and
+  opt-in (`--run_tailfindr`), because it rejects FAST5 without move tables.
+- De novo mode could not finish: Salmon got a sorted BAM, and gffcompare's
+  accuracy summary was left out of the results.
 - ToulligQC crashed on every FASTQ exported from SRA/ENA.
 - `-profile docker` could not pull any `biocontainers/*` image (they are on
   quay.io, not Docker Hub).

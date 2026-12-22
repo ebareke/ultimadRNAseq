@@ -35,8 +35,9 @@ workflow POLYA {
     NANOPOLISH_POLYA ( ch_np_in, ch_fasta )
     ch_versions = ch_versions.mix(NANOPOLISH_POLYA.out.versions.first())
 
-    // -- tailfindr: raw signal only -----------------------------------------
-    TAILFINDR ( ch_fast5 )
+    // -- tailfindr (opt-in): needs FAST5 that still hold Guppy move tables;
+    //    MinKNOW live-basecalled files do not, and tailfindr rejects those -----------------------------------------
+    TAILFINDR ( params.run_tailfindr.toBoolean() ? ch_fast5 : Channel.empty() )
     ch_versions = ch_versions.mix(TAILFINDR.out.versions.first())
 
     emit:
