@@ -172,7 +172,7 @@ table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;
 th,td{padding:5px 12px 5px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
 svg{width:100%;height:auto;max-width:620px}.lab,.val{font-size:12px;fill:var(--fg)}.tick{font-size:11px;fill:var(--mut)}.axis{stroke:var(--line)}
 rect.c0{fill:var(--c0)}rect.c1{fill:var(--c1)}rect.c2{fill:var(--c2)}rect.c3{fill:var(--c3)}.ln{fill:none;stroke-width:2}.ln.c0{stroke:var(--c0)}.ln.c1{stroke:var(--c1)}.ln.c2{stroke:var(--c2)}.ln.c3{stroke:var(--c3)}
-code{font-size:12.5px}"""
+code{font-size:12.5px}.key{font-size:13px}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 5px -1px 10px}.key .c0{background:var(--c0)}.key .c1{background:var(--c1)}.key .c2{background:var(--c2)}.key .c3{background:var(--c3)}"""
 
 
 def main():
@@ -297,8 +297,8 @@ def main():
                 if n in nc:
                     o = {r["transcript_name"].split("|")[0]: num(r.get("tpm")) or 0 for r in rows(nc[n])}
                     k = [x for x in o if cnt.get(x, {}).get(n, 0) >= 10]
-                    b.append([n, len(o), Raw(f"{spearman([o[x] for x in k], [tpm[x][n] for x in k]) or float('nan'):.3f}")])
-            add(table(["Sample", "Transcripts reported by NanoCount", "Spearman ρ, NanoCount vs Salmon TPM"], b,
+                    b.append([n, sum(v > 0 for v in o.values()), Raw(f"{spearman([o[x] for x in k], [tpm[x][n] for x in k]) or float('nan'):.3f}")])
+            add(table(["Sample", "Transcripts with NanoCount estimate > 0", "Spearman ρ, NanoCount vs Salmon TPM"], b,
                       "ρ over transcripts with ≥10 Salmon reads"))
     else:
         add("<p>No quantification output in this run.</p>")
@@ -402,8 +402,8 @@ def main():
     k = "".join(f"<div><b>{fmt(v)}</b><span>{E(l)}</span></div>" for v, l in kpi)
     title = "directRNA run summary"
     page = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style></head>'
-            f'<body><main><h1>{title}</h1><p class="mut">Nanopore direct RNA sequencing. Values are read from the pipeline output files. Bar and line colours denote condition: '
-            + ", ".join(E(c) for c in conds) + f'.</p><div class="kpi">{k}</div>{"".join(H)}</main></body></html>')
+            f'<body><main><h1>{title}</h1><p class="mut">Nanopore direct RNA sequencing. Values are read from the pipeline output files.</p><p class="key">Condition: '
+            + " ".join(f'<i class="c{i % 4}"></i>{E(c)}' for i, c in enumerate(conds)) + f'</p><div class="kpi">{k}</div>{"".join(H)}</main></body></html>')
     with open(a.out, "w") as fh:
         fh.write(page)
 
