@@ -29,6 +29,7 @@ process ELIGOS_PAIRDIFF {
              {len+=length(\$0)} END{if(name)print name"\\t0\\t"len}' $fasta > regions.bed
     fi
 
+    # ELIGOS puts a relative scratch folder inside its output folder, which is published
     mkdir -p ${prefix}
     eligos2 pair_diff_mod \\
         -tbam $test_bam \\
@@ -36,7 +37,7 @@ process ELIGOS_PAIRDIFF {
         -reg regions.bed \\
         -ref $fasta \\
         -t $task.cpus \\
-        --sub_bam_dir eligos_scratch \\
+        --sub_bam_dir "\$PWD/eligos_scratch" \\
         -o ${prefix} \\
         $args
 
