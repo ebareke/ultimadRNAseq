@@ -4,45 +4,46 @@
 
 | Component | Version | Notes |
 |-----------|---------|-------|
-| Java | 17–21 (LTS) | Nextflow ≥24 rejects Java 8/11 |
-| Nextflow | ≥24.04 | strict parser + `resourceLimits` |
-| Container engine | Docker **or** Apptainer/Singularity | required for real tool runs |
+| Nextflow | ≥ 24.04 | CI tests 24.10.5 and the latest stable release |
+| Java | 17 or later | the current Nextflow accepts 17 to 26; older releases may stop earlier |
+| Docker, Apptainer or Singularity | | recommended |
+| conda | | possible instead (`-profile standard`), but Dorado, ELIGOS, Uncalled4 and tailfindr need containers |
 
-Everything else (the bioinformatics tools) is provided per-process via
-containers or conda — nothing to install globally.
+The analysis tools are fetched for each step. Nothing else needs installing.
 
-## No-sudo bootstrap (e.g. older macOS / HPC without a modern JDK)
+## Install Java and Nextflow without admin rights
 
 ```bash
-# 1. user-local Temurin 17 (pick aarch64 on Apple Silicon)
-mkdir -p ~/.local/jdks && cd ~/.local/jdks
-curl -sSL -o jdk.tar.gz \
-  "https://api.adoptium.net/v3/binary/latest/17/ga/mac/x64/jdk/hotspot/normal/eclipse?project=jdk"
-tar xzf jdk.tar.gz && rm jdk.tar.gz
-
-# 2. current Nextflow launcher
-mkdir -p ~/.local/bin && cd ~/.local/bin
+curl -s https://get.sdkman.io | bash      # then open a new terminal
+sdk install java                          # current long-term-support Temurin
 curl -s https://get.nextflow.io | bash
-
-# 3. point at the JDK
-export JAVA_HOME=~/.local/jdks/jdk-17.0.19+10/Contents/Home   # adjust version
-export PATH="$JAVA_HOME/bin:$HOME/.local/bin:$PATH"
+mkdir -p ~/.local/bin && mv nextflow ~/.local/bin/
+export PATH="$HOME/.local/bin:$PATH"      # add this line to your shell profile
 nextflow -version
 ```
 
-Add the two `export` lines to your shell profile to make them permanent.
+On a cluster, `module load` may already provide Java, Nextflow and Apptainer.
 
-## Get the pipeline
+## Get the pipeline and test it
 
 ```bash
 git clone https://github.com/ebareke/ultimadRNAseq.git
 cd ultimadRNAseq
-nextflow run . -profile test -stub-run --outdir results   # smoke test
+nextflow run . -profile test -stub-run --outdir results_stub   # wiring only
+nextflow run . -profile test,docker --outdir results_test      # real tools, small data
 ```
 
-## Custom containers
+Use `main`, not the `v1.0.0` tag: several steps of that release fail with real tools.
 
-A few tools have no Bioconda recipe and ship as buildable images under
-`containers/`: **tailfindr** and **Uncalled4**. Build & push them
-once — see [[Containers]]. (ELIGOS and Dorado are container-only too, but use
-upstream images; RATTLE *is* on Bioconda.)
+## Apple Silicon and other arm64 machines
+
+The images are built for amd64. Add `emulate_amd64`:
+
+```bash
+nextflow run . -profile test,docker,emulate_amd64 --outdir results_test
+```
+
+To basecall on the Apple GPU, install Dorado yourself, make sure `dorado` is on your
+`PATH`, and use `-profile docker,emulate_amd64,apple_metal`.
+
+Next: [[Usage]].

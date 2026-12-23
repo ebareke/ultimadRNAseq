@@ -11,7 +11,7 @@ Phased delivery plan for `directRNA`. Each phase is independently demoable.
 | **4** | Poly(A) tail: nanopolish polya, tailfindr                                | 🟢 run on real data |
 | **5** | De novo: RATTLE + StringTie2 + gffcompare + de novo quant                | 🟢 run on real data |
 | **6** | UI + reporting: HTML dashboard + tables + Streamlit GUI scaffold          | 🟢 run on real data |
-| **7** | Validation: nf-test (unit + pipeline), benchmark pointers, CI, docs      | 🟢 done (6/6 tests pass) |
+| **7** | Validation: nf-test (unit + pipeline), benchmark pointers, CI, docs      | 🟢 done |
 
 ## Foundational decisions (locked)
 

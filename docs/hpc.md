@@ -39,13 +39,14 @@ Trigger it from **Actions ▸ Apptainer images (HPC) ▸ Run workflow** (needs t
 `DOCKERHUB_*` secrets only if your Docker Hub repos are private; GHCR push uses
 the built-in `GITHUB_TOKEN`).
 
-Pre-seed an HPC Apptainer cache from GHCR (optional, for offline compute nodes):
+Pre-seed the Nextflow image cache from GHCR (optional, for offline compute nodes).
+Nextflow finds the images only under these exact file names:
 
 ```bash
-mkdir -p "$APPTAINER_CACHEDIR"
-apptainer pull oras://ghcr.io/ebareke/tailfindr-apptainer:1.4
-apptainer pull oras://ghcr.io/ebareke/nanorms-apptainer:2.0
-apptainer pull oras://ghcr.io/ebareke/eligos2-apptainer:v2.1.0
+mkdir -p "$NXF_APPTAINER_CACHEDIR" && cd "$NXF_APPTAINER_CACHEDIR"
+apptainer pull docker.io-ebareke-tailfindr-1.4.img   oras://ghcr.io/ebareke/tailfindr-apptainer:1.4
+apptainer pull docker.io-ebareke-uncalled4-4.1.0.img oras://ghcr.io/ebareke/uncalled4-apptainer:4.1.0
+apptainer pull docker.io-piroonj-eligos2-v2.1.0.img  oras://ghcr.io/ebareke/eligos2-apptainer:v2.1.0
 ```
 
 ## Recommended cluster settings

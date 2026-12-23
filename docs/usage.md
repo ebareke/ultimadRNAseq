@@ -4,7 +4,7 @@ Complete user guide for the `directRNA` pipeline.
 
 ## Install
 
-You need **Java 17** and **Nextflow ≥24.04**, plus a container engine
+You need **Java 17 or later** and **Nextflow ≥24.04**, plus a container engine
 (**Apptainer**/Singularity on HPC, or **Docker** on a workstation). See
 [environment.md](environment.md) for a no-sudo bootstrap.
 
@@ -46,7 +46,7 @@ CSV with one row per sample (`assets/schema_input.json` is the formal schema):
 | `sample` | yes | unique id |
 | `condition` | no | grouping label (default `none`) |
 | `replicate` | no | integer (default `1`) |
-| `kit` | no | `RNA002` \| `RNA004` (default `RNA004`) — drives the Dorado model |
+| `kit` | no | `RNA002` \| `RNA004` (default `RNA004`). Sets the f5c pore and m6anet model; nanopolish poly(A) runs only for `RNA002`. Does not choose the Dorado model: use `--dorado_model` |
 | `fastq` | one-of | basecalled reads (`.fastq.gz`) |
 | `pod5_dir` | one-of | directory of POD5 signal |
 | `fast5_dir` | one-of | directory of FAST5 signal (auto-converted to POD5) |
@@ -62,7 +62,7 @@ local (absolute, or relative to the launch dir / project dir) or remote URLs
 
 - `--mode reference` (default) — Minimap2 (splice-aware genome + transcriptome)
   → Salmon quantification.
-- `--mode denovo` — RATTLE (reference-free) + StringTie2 (genome-guided) +
+- `--mode denovo --skip_denovo false` (both are needed) — RATTLE (reference-free) + StringTie2 (genome-guided) +
   gffcompare + de novo abundance.
 
 ## Module toggles
@@ -75,15 +75,17 @@ local (absolute, or relative to the launch dir / project dir) or remote URLs
 | `--run_nanocount` | false | also quantify with NanoCount (ONT EM estimator) |
 | `--run_dorado` | false | basecall POD5/FAST5 with Dorado (GPU) |
 | `--run_f5c` | false | f5c event alignment (needed by m6anet/Nanocompore) |
-| `--run_uncalled4` | false | Uncalled4 signal-to-reference alignment (alt. to f5c) |
+| `--run_uncalled4` | false | Uncalled4 signal-to-reference alignment; also needs `--run_f5c`, and `--run_dorado` for move tables |
 | `--skip_modifications` | true | m6anet, Nanocompore, ELIGOS |
 | `--skip_polya` | true | Dorado `pt` tag, nanopolish polya (RNA002) |
 | `--run_tailfindr` | false | also run tailfindr. Needs `fast5_dir` input basecalled by standalone Guppy with move tables; MinKNOW live-basecalled FAST5 are rejected by tailfindr |
-| `--skip_denovo` | true | RATTLE/StringTie2 (denovo mode) |
+| `--skip_denovo` | true | RATTLE/StringTie2; set `false` together with `--mode denovo` |
 | `--skip_multiqc` / `--skip_report` | false | aggregate reports |
 
-Modifications and poly(A) need raw signal + `--run_f5c`; with FASTQ-only input
-those stages produce no tasks.
+m6anet and Nanocompore need raw signal and `--run_f5c`. Poly(A) tools need raw
+signal but not f5c. ELIGOS needs only the genome alignment, so it also runs from
+FASTQ. Nanocompore and ELIGOS need at least one `control=true` and one
+`control=false` sample. A stage without its input runs no tasks.
 
 ## Profiles
 
@@ -106,11 +108,11 @@ Combine engine + intent, e.g. `-profile sgnex,hpc` or `-profile signal,hpc`.
 ```
 <outdir>/
 ├── qc/{nanoplot,toulligqc,pycoqc}/
-├── signal/{dorado,fastq,f5c}/          # with --run_dorado/--run_f5c
+├── signal/{dorado,fastq,f5c,uncalled4}/   # with --run_dorado/--run_f5c
 ├── alignment/{genome,transcriptome}/
-├── quantification/salmon/
+├── quantification/{salmon,nanocount}/
 ├── modifications/{m6anet,nanocompore,eligos}/
-├── polya/{nanopolish,tailfindr}/
+├── polya/{dorado,nanopolish,tailfindr}/
 ├── denovo/{rattle,stringtie,gffcompare,quantification}/   # denovo mode
 ├── multiqc/multiqc_report.html
 ├── report/{directRNA_report.html,tables/}   # dashboard + merged tables
@@ -145,7 +147,7 @@ streamlit run gui/app.py -- --results <outdir>
 - **`mamba create: The following argument was not expected: --mkdir`** → the
   `standard` profile sets `conda.useMamba = true`, and mamba ≥2 removed the
   `--mkdir` flag that older Nextflow releases pass. Either use a Nextflow
-  release that no longer passes it, install mamba 1.x, or override with
-  `-profile standard --conda.useMamba false` to fall back to plain conda.
+  release that no longer passes it, install mamba 1.x, or put
+  `conda.useMamba = false` in a file and pass it with `-c` to use plain conda.
 - **GPU not visible to Dorado** → ensure Apptainer runs with `--nv` (set in
   `conf/signal.config`) and the task lands on a GPU partition.

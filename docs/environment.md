@@ -8,7 +8,7 @@ or conda and does **not** need to be installed globally.
 
 | Component | Version           | Notes                                            |
 |-----------|-------------------|--------------------------------------------------|
-| Java      | 17–21 (LTS)       | Nextflow ≥24 refuses Java 8/11.                   |
+| Java      | 17 or later       | Nextflow ≥24 refuses Java 8/11; current releases accept up to 26. |
 | Nextflow  | ≥24.04            | We use the native `resourceLimits` directive.    |
 | Container | Docker / Apptainer | One of them, unless running `-profile standard` (conda). |
 
@@ -41,7 +41,7 @@ Make the env exports permanent by adding them to `~/.zshrc` / `~/.bash_profile`.
 ## Smoke test
 
 ```bash
-nextflow run . -profile test,standard --outdir results
+nextflow run . -profile test -stub-run --outdir results
 ```
 
 Expected: exits 0, prints a banner, and lists the 4 samples parsed from

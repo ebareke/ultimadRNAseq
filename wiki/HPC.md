@@ -1,63 +1,58 @@
 # HPC & Apptainer
 
-Running directRNA on an HPC cluster with **SLURM** + **Apptainer** (or
-Singularity). Full guide: `docs/hpc.md`.
-
-## Run
+> CI builds the Apptainer images and starts each one, but a full run on a cluster has
+> not been tested yet. Try a small dataset first.
 
 ```bash
 nextflow run . -profile hpc --input samplesheet.csv \
-    --fasta genome.fa.gz --gtf anno.gtf.gz --transcript_fasta tx.fa.gz \
+    --fasta genome.fa.gz --gtf annotation.gtf.gz --transcript_fasta transcripts.fa.gz \
     --outdir results
 ```
 
-`-profile hpc` = SLURM executor + Apptainer. The Nextflow head process submits
-each task as its own SLURM job; each task runs in its container. Ready-made
-submission scripts: `assets/run_sgnex.slurm`, `assets/run_signal_gpu.slurm`.
-
-## How images resolve
-
-- **Bioconda tools** (incl. RATTLE) use the **Galaxy-depot Singularity** image
-  directly under `-profile apptainer`/`hpc` — no Docker→SIF conversion at run
-  time (the modules recognise the `apptainer` engine, not only `singularity`).
-- **Custom tools** without a Bioconda recipe — **tailfindr**, nanoRMS (not used by the workflow),
-  **Uncalled4**, **ELIGOS** — use a Docker image that Apptainer
-  pulls/converts automatically, or you can pre-seed prebuilt SIFs from GHCR.
-- **Dorado** uses the ONT image; pulled the same way.
-
-## Apptainer SIFs built on GitHub
-
-`.github/workflows/apptainer.yml` builds SIFs for the custom tools, smoke-tests
-each under Apptainer, and publishes them to **GHCR**. A second job verifies the
-Bioconda path (pull + exec a Galaxy-depot image). Pre-seed an HPC cache:
-
-```bash
-apptainer pull oras://ghcr.io/ebareke/tailfindr-apptainer:1.4
-apptainer pull oras://ghcr.io/ebareke/nanorms-apptainer:2.0
-apptainer pull oras://ghcr.io/ebareke/eligos2-apptainer:v2.1.0
-```
+`hpc` means SLURM plus Apptainer. Nextflow submits each task as its own job. Example
+submission scripts are `assets/run_sgnex.slurm` and `assets/run_signal_gpu.slurm`.
+Edit the account and partition in them first.
 
 ## Cluster settings
 
 ```bash
-export NXF_APPTAINER_CACHEDIR=/shared/scratch/$USER/apptainer_cache   # shared, large
-export NXF_OPTS='-Xms1g -Xmx4g'                                       # head-job heap
+export NXF_APPTAINER_CACHEDIR=/shared/scratch/$USER/apptainer_cache
+export NXF_OPTS='-Xms1g -Xmx4g'
 ```
 
-- Keep the Apptainer cache and Nextflow `work/` on **shared scratch**, not `$HOME`.
-- First run downloads images + reference once; `-resume` reuses them.
-- Set SLURM `--account`/`--partition` in the submission script.
+- Keep the image cache and the `work/` folder on shared scratch, not in `$HOME`.
+- To choose the partition for all tasks, put `process.queue = '<name>'` in a file and
+  pass it with `-c`. The `slurm` profile uses a partition called `normal`.
+
+## Images
+
+Nextflow downloads images as needed: ready-made ones from the Galaxy depot, and
+Docker images that it converts for Dorado, ELIGOS, Uncalled4 and tailfindr.
+
+If compute nodes are offline or conversion is slow, download the prebuilt images
+into the cache. **The file names matter**: Nextflow looks for exactly these.
+
+```bash
+mkdir -p "$NXF_APPTAINER_CACHEDIR" && cd "$NXF_APPTAINER_CACHEDIR"
+apptainer pull docker.io-ebareke-uncalled4-4.1.0.img  oras://ghcr.io/ebareke/uncalled4-apptainer:4.1.0
+apptainer pull docker.io-ebareke-tailfindr-1.4.img    oras://ghcr.io/ebareke/tailfindr-apptainer:1.4
+apptainer pull docker.io-piroonj-eligos2-v2.1.0.img   oras://ghcr.io/ebareke/eligos2-apptainer:v2.1.0
+```
+
+Version tags are overwritten when images are rebuilt, so download again to update.
 
 ## GPU (Dorado)
 
-The `signal` profile requests a GPU (`conf/signal.config`):
+The `signal` profile requests a GPU. Edit `conf/signal.config` for your site:
 
 ```groovy
 withLabel: process_gpu {
     clusterOptions = '--gres=gpu:1'
     queue          = 'gpu'        // your GPU partition
 }
-apptainer.runOptions = '--nv'     // expose CUDA in the container
 ```
 
-See [[Real-Data-Runs]] and `docs/signal_gpu_run.md`.
+It also passes `--nv` to Apptainer so that Dorado can see the GPU. Only basecalling
+goes to the GPU partition. See [[Real-Data-Runs]].
+
+More: [docs/hpc.md](https://github.com/ebareke/ultimadRNAseq/blob/main/docs/hpc.md).

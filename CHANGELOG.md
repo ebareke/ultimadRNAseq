@@ -58,6 +58,16 @@ Found by running every path on public data (ENA PRJEB44511); see
 - nanoRMS from the workflow: its module flags were not real and its image
   cannot start.
 
+### Documentation
+
+- README and wiki rewritten to match the pipeline; new wiki pages *Outputs* and
+  *Validation*. Errors corrected, also in `docs/`:
+  - De novo mode needs `--skip_denovo false` as well as `--mode denovo`.
+  - ELIGOS also runs from FASTQ; poly(A) tools do not need f5c.
+  - The sample sheet's `kit` does not choose the Dorado model.
+  - Prebuilt Apptainer images are used only if saved under Nextflow's file names.
+  - `--conda.useMamba false` has no effect; the setting belongs in a config file.
+
 ### Fixed — documentation accuracy pass
 
 Reviewed README, `docs/`, `wiki/` and the help text against what the code

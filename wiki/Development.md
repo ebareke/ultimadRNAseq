@@ -1,52 +1,62 @@
 # Development
 
-Nextflow **DSL2**, nf-core conventions. Full guide: `docs/development.md`.
-
 ## Layout
 
 ```
-main.nf · nextflow.config · nf-test.config
-conf/            config + profiles (base, modules, test*, sgnex, signal)
-workflows/       drnaseq.nf (top-level)
-subworkflows/local/   input_check, signal, qc, prepare_genome, align,
-                      resquiggle, modifications, polya, quantify, denovo
-modules/local/   one tool per file (+ stub block + versions.yml)
-assets/          sample sheets, schema, report template, run scripts
-containers/      custom Dockerfiles + build_and_push.sh
-tests/nftest/    nf-test unit + pipeline tests
-gui/             Streamlit results browser
-docs/ · wiki/    documentation
+main.nf                 entry point, parameter checks
+nextflow.config         parameters and profiles
+workflows/drnaseq.nf    main workflow
+subworkflows/local/     input_check, signal, qc, prepare_genome, align, resquiggle,
+                        modifications, polya, quantify, denovo
+modules/local/          one tool per file
+bin/                    build_dashboard.py, pod5_to_blow5.py, ps (fallback)
+conf/                   base (resources), modules (per-tool options), presets
+assets/                 example sample sheets, MultiQC config, SLURM scripts
+containers/             Dockerfiles and build_and_push.sh
+tests/                  nftest/, unit/, cli_flags.sh, data/
+gui/                    Streamlit results browser
 ```
 
-## Strict-parser rules (Nextflow ≥25)
+## Rules
 
-- No top-level statements in scripts; imperative code in `workflow {}`/functions.
-- No function/variable declarations in config; use closures for dynamic
-  directives. `resourceLimits` is a **closure** so params resolve after profile
-  merge.
-- Every process: a `process_*` label, `conda` + `container`, a `stub:` block,
-  and a `versions.yml`.
-
-## Patterns
-
-- **Empty-channel gating** to skip stages without `if`.
-- **Module aliasing** (`include { X as X_A }`) + `withName` ext.args for presets.
-- **Per-sample references** carried in the tuple and `.join`-ed by `meta`.
-- **Contrasts** via `filter`(`control`) + `.combine()`.
+- Every process has a `process_*` label, a container, a `stub:` block and a
+  `versions.yml`. Add `conda` when a package exists.
+- Read `run_*` and `skip_*` parameters through `.toBoolean()`. From the command line
+  they arrive as text, and the text `false` counts as true.
+- Task scripts run with `pipefail`. In a pipe such as `minimap2 | samtools`, return
+  the exit code of the first command, so that an out-of-memory kill is retried.
+- No statements at the top level of scripts, and no variables or functions in config
+  files: recent Nextflow versions reject them.
+- A stage with a missing input should receive an empty channel and run no tasks.
 
 ## Add a module
 
-1. `modules/local/<tool>.nf` with `stub:` + `versions.yml`.
-2. Wire into a subworkflow; mix versions; emit outputs.
-3. `withName` block in `conf/modules.config`.
-4. `tests/nftest/<tool>.nf.test`.
-5. No Bioconda? add `containers/<tool>/Dockerfile`.
+1. Write `modules/local/<tool>.nf`.
+2. Call it from a subworkflow and pass on its versions.
+3. Add a `withName` block to `conf/modules.config`.
+4. Add `tests/nftest/<tool>.nf.test`.
+5. **Run it once with the real tool.** Stub tests cannot detect a wrong option or a
+   broken image.
 
-## Test
+## Tests
 
 ```bash
-nf-test test
-nextflow run . -profile test -stub-run --outdir results
+nf-test test                                                 # all paths, stub
+python3 -m unittest discover tests/unit                      # Python and shell helpers
+bash tests/cli_flags.sh                                      # command-line flags
+nextflow run . -profile test,docker --outdir results_test    # real tools
 ```
 
-CI runs the smoke test + nf-test (stub) on every push.
+CI runs all four on pushes and pull requests to `main` and `dev`.
+
+## Release
+
+Set `manifest.version` in `nextflow.config`, update `CHANGELOG.md` and `CITATION.md`,
+then push a `v*` tag. The tag also rebuilds and publishes the images.
+
+## Publish this wiki
+
+Edit the pages in the repository's `wiki/` folder, then run
+`./wiki/publish_wiki.sh`. It overwrites changes made to the same pages on GitHub.
+
+More: [docs/development.md](https://github.com/ebareke/ultimadRNAseq/blob/main/docs/development.md).

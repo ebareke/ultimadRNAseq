@@ -23,7 +23,7 @@ directory (absolute paths). Columns that matter here:
 | Column | Meaning |
 |--------|---------|
 | `pod5_dir` / `fast5_dir` | directory of raw signal for the sample |
-| `kit` | `RNA004` or `RNA002` — drives the Dorado model |
+| `kit` | `RNA004` or `RNA002` — sets the f5c pore and m6anet model (choose the Dorado model with `--dorado_model`) |
 | `condition` | grouping label |
 | `control` | `true` marks the background/reference sample (IVT/untreated/KO); the comparative modification tools contrast each `control=false` (test) sample against the `control=true` sample(s) |
 

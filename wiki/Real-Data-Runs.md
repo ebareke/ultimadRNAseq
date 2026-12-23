@@ -1,42 +1,43 @@
 # Real-data runs
 
-Two curated runbooks ship with the pipeline. Full detail is in the repo `docs/`.
+Two presets ship with the pipeline. Neither has been run in full yet; the runs that
+have been done are described in [[Validation]].
 
-## SG-NEx benchmark (FASTQ, reference-guided)
+## SG-NEx (FASTQ, human)
 
-Validate the deterministic core (QC → Minimap2 → Salmon → report) against the
-public **SG-NEx** direct-RNA dataset — no GPU.
+Quality control, alignment and quantification of public SG-NEx data. No GPU.
+
+1. Check the FASTQ addresses in `assets/samplesheet_sgnex.csv`.
+2. Edit the account and partition in `assets/run_sgnex.slurm`.
+3. Submit:
 
 ```bash
-# verify SG-NEx sample keys, then:
 sbatch assets/run_sgnex.slurm        # -profile sgnex,hpc
 ```
 
-- Profile: `sgnex` (`conf/sgnex.config`) — GENCODE v44 human references by URL.
-- Edit `--account`/`--partition` in the sbatch script; verify FASTQ keys in
-  `assets/samplesheet_sgnex.csv` (`aws s3 ls --no-sign-request s3://sg-nex-data/...`).
-- Runbook: `docs/sgnex_run.md`.
+The preset downloads the GENCODE v44 human references. Guide:
+[docs/sgnex_run.md](https://github.com/ebareke/ultimadRNAseq/blob/main/docs/sgnex_run.md).
 
-## Signal + GPU (POD5/FAST5 → modifications & poly(A))
+## Raw signal on a GPU
 
-Full epitranscriptomic run: Dorado basecalling on GPU, f5c eventalign, then
-modifications and poly(A).
+Basecalling, signal alignment, modifications and poly(A) tails.
+
+1. Put your POD5 or FAST5 folders in `assets/samplesheet_signal.csv`, and mark the
+   background samples with `control=true`.
+2. Set the GPU partition in `conf/signal.config`.
+3. Edit the account and partition in `assets/run_signal_gpu.slurm`.
+4. Submit:
 
 ```bash
 sbatch assets/run_signal_gpu.slurm   # -profile signal,hpc
 ```
 
-- Profile: `signal` (`conf/signal.config`) — turns on `run_dorado`, `run_f5c`,
-  modifications, poly(A); sets the Dorado model and GPU request.
-- Edit the GPU `queue`/partition in `conf/signal.config` and the SLURM
-  account/partition in the sbatch script.
-- Fill `assets/samplesheet_signal.csv` with your POD5/FAST5 paths; set `control`
-  to mark the background sample for comparative modification calling.
-- Runbook: `docs/signal_gpu_run.md`.
+- **Not human?** The preset uses GENCODE v44 human references. Change `fasta`, `gtf`
+  and `transcript_fasta` in `conf/signal.config`.
+- **RNA002 data?** Set `kit` to `RNA002` in the sample sheet, set `dorado_model` to an
+  RNA002 model, and use Dorado 0.9.6 or earlier.
+- Dorado splits joined molecules into new reads that cannot be traced back to the
+  signal file. f5c and nanopolish skip those.
 
-## Validating correctness
-
-The bundled `tests/data/` fixtures are synthetic (fast CI only). For scientific
-validation use public ONT dRNA datasets (SG-NEx, ONT Open Data, IVT/curlcake
-controls) and compare, e.g., Salmon TPM vs a published quantification, or m6anet
-calls vs known DRACH sites. See `docs/validation.md`.
+Guide:
+[docs/signal_gpu_run.md](https://github.com/ebareke/ultimadRNAseq/blob/main/docs/signal_gpu_run.md).

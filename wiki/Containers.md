@@ -1,56 +1,40 @@
 # Containers
 
-Most tools use **biocontainers** referenced directly in each module — nothing to
-do (including **RATTLE**, which is on Bioconda). Three tools have no Bioconda
-recipe and ship as buildable images under `containers/`: **tailfindr**,
-**nanoRMS** and **uncalled4**. ELIGOS uses the author's image `piroonj/eligos2`.
+There is normally nothing to do: Nextflow downloads the image for each step. Most
+come from BioContainers; ELIGOS and Dorado use their authors' images.
 
-## Build & push (automated — recommended)
+## Images published by this repository
 
-A GitHub Actions workflow builds and pushes all three to Docker Hub. Add two
-repository secrets (Settings ▸ Secrets and variables ▸ Actions):
+| Tool | Docker Hub | Apptainer (GHCR) |
+|------|------------|------------------|
+| Uncalled4 | `ebareke/uncalled4:4.1.0` | `ghcr.io/ebareke/uncalled4-apptainer:4.1.0` |
+| tailfindr | `ebareke/tailfindr:1.4` | `ghcr.io/ebareke/tailfindr-apptainer:1.4` |
+| ELIGOS | none; uses the author's `piroonj/eligos2:v2.1.0` | `ghcr.io/ebareke/eligos2-apptainer:v2.1.0` |
+| nanoRMS (not used by the workflow) | `ebareke/nanorms:2.0` | `ghcr.io/ebareke/nanorms-apptainer:2.0` |
 
-| Secret | Value |
-|--------|-------|
-| `DOCKERHUB_USERNAME` | your Docker Hub user |
-| `DOCKERHUB_TOKEN` | a Docker Hub access token — **never commit it** |
+To use the Apptainer images on a cluster, see [[HPC]].
 
-Then run **Actions ▸ Build & push containers ▸ Run workflow**
-(`.github/workflows/containers.yml`).
+## How they are published
 
-## Build & push (local)
+| Workflow | Runs | Publishes to |
+|----------|------|--------------|
+| Build & push containers | when `containers/` changes on `main`, on a `v*` tag, or by hand | Docker Hub |
+| Apptainer images (HPC) | after the workflow above succeeds, or by hand | GHCR |
 
-```bash
-export DOCKERHUB_USERNAME=ebareke
-export DOCKERHUB_TOKEN=<your-token>      # export; never paste into a file
-./containers/build_and_push.sh           # PUSH=false to build only
-```
+Both **overwrite the existing version tag**. For an image that never changes, pin a
+digest in the module: `container 'docker.io/ebareke/tailfindr@sha256:<digest>'`.
 
-Pin upstream refs for reproducibility:
-`TAILFINDR_REF=<tag> NANORMS_REF=<sha> ./containers/build_and_push.sh`
+In a fork, set the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, and
+change the image names in the modules. Never commit the token.
 
-## Apptainer (HPC)
-
-Bioconda tools use Galaxy-depot Singularity images directly under `-profile
-apptainer`/`hpc`. For the custom tools, the **`Apptainer images (HPC)`**
-workflow (`.github/workflows/apptainer.yml`) builds SIFs on GitHub, smoke-tests
-each under Apptainer, and publishes them to **GHCR**:
+## Build locally
 
 ```bash
-apptainer pull oras://ghcr.io/ebareke/tailfindr-apptainer:1.4   # pre-seed HPC cache
+PUSH=false ./containers/build_and_push.sh              # all images, no upload
+PUSH=false ./containers/build_and_push.sh uncalled4    # one image
 ```
 
-Or build a SIF yourself from the Docker image:
+The script needs Bash 4 or later (macOS ships 3.2). To upload, export
+`DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` and leave out `PUSH=false`.
 
-```bash
-apptainer build tailfindr_1.4.sif docker://ebareke/tailfindr:1.4
-```
-
-See [[HPC]] for the full HPC/Apptainer guide.
-
-## Production pinning
-
-Once pushed, replace the tag with an immutable digest in the module:
-`container 'docker.io/ebareke/tailfindr@sha256:<digest>'`.
-
-Full detail: `docs/containers.md`.
+More: [docs/containers.md](https://github.com/ebareke/ultimadRNAseq/blob/main/docs/containers.md).
