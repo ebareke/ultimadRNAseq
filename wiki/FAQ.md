@@ -1,7 +1,8 @@
 # FAQ
 
 **Which version should I use?**
-The `main` branch. Several steps of `v1.0.0` fail with real tools.
+1.1.0 or later. Several steps of `v1.0.0` fail with real tools. To fix the version of a
+run: `nextflow run ebareke/ultimadRNAseq -r v1.1.0 ...`
 
 **De novo mode ran, but there is no `denovo/` folder.**
 Add `--skip_denovo false`. De novo mode needs that as well as `--mode denovo`.

@@ -9,8 +9,7 @@ sequencing**. It takes raw signal or basecalled reads through quality control,
 alignment, quantification, RNA modification calling, poly(A) tail measurement and
 transcript discovery, and ends with an HTML dashboard and merged tables.
 
-> **Use the `main` branch.** Several steps of the `v1.0.0` release fail with real
-> tools. The fixes are on `main`.
+> **Use version 1.1.0 or later.** Several steps of `v1.0.0` fail with real tools.
 
 > **m6A calls are not confirmed.** The pipeline has run end to end on public yeast
 > data, but those data were too shallow to judge modification calls. See

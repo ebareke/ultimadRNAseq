@@ -14,9 +14,8 @@ data, built on **Nextflow (DSL2)** with nf-core conventions. It takes raw signal
 quantification, RNA modification calling, poly(A) tail measurement and transcript
 discovery, and ends with an HTML dashboard and merged tables.
 
-> **Use the `main` branch.** The `v1.0.0` release was checked mainly with stub
-> tests, and several of its steps fail with real tools. The fixes are on `main`,
-> listed under *Unreleased* in the [CHANGELOG](CHANGELOG.md).
+> **Use version 1.1.0 or later.** Several steps of `v1.0.0` fail with real tools.
+> See the [CHANGELOG](CHANGELOG.md).
 
 ## Status
 

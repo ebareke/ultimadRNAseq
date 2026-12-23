@@ -33,7 +33,8 @@ nextflow run . -profile test -stub-run --outdir results_stub   # wiring only
 nextflow run . -profile test,docker --outdir results_test      # real tools, small data
 ```
 
-Use `main`, not the `v1.0.0` tag: several steps of that release fail with real tools.
+Do not use `v1.0.0`: several of its steps fail with real tools. To work with a fixed
+release, run `git checkout v1.1.0`.
 
 ## Apple Silicon and other arm64 machines
 

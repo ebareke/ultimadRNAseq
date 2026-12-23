@@ -7,7 +7,7 @@ records the exact versions it ran in `<outdir>/pipeline_info/software_versions.y
 ## The workflow
 
 > Bareke E., Bareke E., Bareke C. *directRNA: a reproducible Nextflow workflow
-> for Oxford Nanopore direct RNA sequencing analysis*, v1.0.0 (2026).
+> for Oxford Nanopore direct RNA sequencing analysis*, v1.1.0 (2026).
 > https://github.com/ebareke/ultimadRNAseq
 
 ```bibtex
@@ -16,7 +16,7 @@ records the exact versions it ran in `<outdir>/pipeline_info/software_versions.y
   title   = {directRNA: a reproducible Nextflow workflow for Oxford Nanopore
              direct RNA sequencing analysis},
   year    = {2026},
-  version = {1.0.0},
+  version = {1.1.0},
   url     = {https://github.com/ebareke/ultimadRNAseq},
   license = {MIT}
 }

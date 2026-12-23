@@ -3,7 +3,7 @@
 
 > **Update, December 2026.** The signal, de novo and container routes described
 > below as never executed have now run on real data. See `CHANGELOG.md`
-> (Unreleased) for what was broken and `docs/validation.md` for what is and is
+> (1.1.0) for what was broken and `docs/validation.md` for what is and is
 > not confirmed. Where this file disagrees with those, they are right.
 
 > Written for the next agent/session. Everything described here is **already merged

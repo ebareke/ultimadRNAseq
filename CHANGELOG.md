@@ -5,6 +5,26 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
+First release whose three paths (reference, raw signal, de novo) have run end to
+end with real tools on public data. **Upgrade from 1.0.0**: several of its steps
+fail with real tools, and one fault could lose reads without an error.
+
+**Known limits**
+
+- m6A calls are **not confirmed**: the test data were too shallow to judge them.
+- RNA004 data, tailfindr, CUDA basecalling and full runs on an HPC cluster are
+  untested.
+
+**Changed behaviour**
+
+- `run_*` and `skip_*` flags accept only `true` or `false`.
+- tailfindr runs only with `--run_tailfindr`.
+- nanoRMS is no longer part of the workflow.
+- Dorado's default model is `rna004_130bps_sup@v5.1.0`.
+- The Quarto report is replaced by a dashboard with merged tables.
+
 ### Fixed: real-tool execution
 
 Found by running every path on public data (ENA PRJEB44511); see

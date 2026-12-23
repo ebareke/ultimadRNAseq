@@ -4,8 +4,8 @@ name: Release
 # (containers.yml) and Apptainer SIFs (apptainer.yml) are (re)built and pushed
 # by their own workflows, which also trigger on this tag / on container success.
 #
-# Safety: only the built-in GITHUB_TOKEN and the tag ref (used in action `with:`
-# inputs, never in a shell) are referenced. No untrusted event data.
+# Safety: only the built-in GITHUB_TOKEN and the tag name (read in the shell from
+# the GITHUB_REF_NAME variable, never interpolated) are used.
 
 on:
   push:
@@ -21,14 +21,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Take the release notes from the changelog
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v h="## [$v]" 'index($0,h)==1{p=1;next} p&&/^## \[/{exit} p' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section for $v"; exit 1; }
+          grep -q "version *= '$v'" nextflow.config || { echo "::error::manifest.version is not $v"; exit 1; }
+
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           name: directRNA ${{ github.ref_name }}
-          generate_release_notes: true
-          body: |
-            **directRNA ${{ github.ref_name }}** — see `CHANGELOG.md` for details.
-
-            Containers for this release are built and pushed by the
-            *Build & push containers* (Docker Hub) and *Apptainer images (HPC)*
-            (GHCR) workflows. How to cite: `CITATION.md`.
+          body_path: notes.md
