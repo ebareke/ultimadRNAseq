@@ -14,11 +14,11 @@ process UNCALLED4_ALIGN {
 
     output:
     tuple val(meta), path("*.uncalled4.bam"),            emit: bam
-    tuple val(meta), path("*.uncalled4.eventalign.tsv.gz"), optional: true, emit: eventalign
     path  "versions.yml",                                emit: versions
 
     script:
-    // Confirm flags against the installed uncalled4 version; overridable via ext.args.
+    // --bam-out and --eventalign-out are mutually exclusive in uncalled4; the BAM
+    // holds the full signal alignment (ur/uc/ul/ud tags).
     def args   = task.ext.args   ?: '--rna'
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
@@ -28,11 +28,7 @@ process UNCALLED4_ALIGN {
         --ref $fasta \\
         --reads $pod5_dir \\
         --bam-in $bam \\
-        --bam-out ${prefix}.uncalled4.bam \\
-        --eventalign-out ${prefix}.uncalled4.eventalign.tsv || \\
-        uncalled4 align $args -p $task.cpus --ref $fasta --reads $pod5_dir \\
-            --bam-in $bam --bam-out ${prefix}.uncalled4.bam
-    [ -f ${prefix}.uncalled4.eventalign.tsv ] && gzip -f ${prefix}.uncalled4.eventalign.tsv || true
+        --bam-out ${prefix}.uncalled4.bam
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
@@ -44,7 +40,6 @@ process UNCALLED4_ALIGN {
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     touch ${prefix}.uncalled4.bam
-    echo | gzip -c > ${prefix}.uncalled4.eventalign.tsv.gz
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         uncalled4: 4.1.0

@@ -1,59 +1,52 @@
 process SUMMARY_REPORT {
     label 'process_low'
 
-    // Quarto + a PDF engine (tinytex/typst). Pin a concrete tag on your system.
-    // report.qmd has ```{python}``` cells, so Quarto uses its Jupyter engine:
-    // nbformat / nbclient / ipykernel must be present or `quarto render` dies
-    // with "Starting python3 kernel...ModuleNotFoundError: No module named
-    // 'nbformat'" before producing any output. The -P parameters below are
-    // injected through papermill, which Quarto also requires explicitly
-    // ("The papermill package is required for processing --execute-params").
-    conda "conda-forge::quarto=1.5.57 conda-forge::python=3.11 conda-forge::pyyaml conda-forge::nbformat conda-forge::nbclient conda-forge::ipykernel conda-forge::papermill"
-    container 'ghcr.io/quarto-dev/quarto:1.5.57'
+    // bin/build_dashboard.py uses the Python standard library only; the MultiQC
+    // image is reused because the pipeline already pulls it.
+    conda "conda-forge::python=3.11"
+    container "${ (workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer') && !task.ext.singularity_pull_docker_container ?
+        'https://depot.galaxyproject.org/singularity/multiqc:1.25.1--pyhdfd78af_0' :
+        'biocontainers/multiqc:1.25.1--pyhdfd78af_0' }"
 
     input:
-    // numbered subdirs avoid basename collisions (e.g. per-sample data.site_proba.csv.gz)
+    // numbered subdirs avoid basename collisions
     path report_files, stageAs: "inputs/?/*"
-    path qmd
+    path samples
     path versions
     path run_summary
+    path gtf            // optional ([]): transcript-to-gene mapping
 
     output:
-    path "directRNA_report.html",                emit: html
-    path "directRNA_report.pdf",  optional: true, emit: pdf
-    path "versions.yml",                          emit: versions
+    path "directRNA_report.html", emit: html
+    path "tables",                emit: tables
+    path "versions.yml",          emit: versions
 
     script:
+    def gtf_arg = gtf ? "--gtf $gtf" : ''
     """
-    # render HTML (always) and PDF (best-effort; needs a LaTeX/Typst engine)
-    quarto render $qmd \\
-        --to html \\
-        --output directRNA_report.html \\
-        -P versions:$versions \\
-        -P run_summary:$run_summary \\
-        -P inputs_dir:inputs
-
-    quarto render $qmd \\
-        --to pdf \\
-        --output directRNA_report.pdf \\
-        -P versions:$versions \\
-        -P run_summary:$run_summary \\
-        -P inputs_dir:inputs \\
-        || echo "PDF render skipped (no LaTeX/Typst engine in container)"
+    mkdir -p inputs
+    build_dashboard.py \\
+        --inputs inputs \\
+        --samples $samples \\
+        --versions $versions \\
+        --run-summary $run_summary \\
+        $gtf_arg \\
+        --out directRNA_report.html \\
+        --tables tables
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        quarto: \$(quarto --version 2>&1 | head -n1)
+        python: \$(python3 --version | sed 's/^Python //')
     END_VERSIONS
     """
 
     stub:
     """
     echo "<html><body><h1>directRNA report (stub)</h1></body></html>" > directRNA_report.html
-    touch directRNA_report.pdf
+    mkdir -p tables
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        quarto: 1.5.57
+        python: 3.11
     END_VERSIONS
     """
 }

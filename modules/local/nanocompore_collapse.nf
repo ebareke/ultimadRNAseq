@@ -21,10 +21,10 @@ process NANOCOMPORE_COLLAPSE {
     def decompress = eventalign.name.endsWith('.gz') ? "zcat ${eventalign} > ${ea}" : ''
     """
     ${decompress}
-    mkdir -p ${prefix}_collapse
+    # nanocompore creates the output folder itself and refuses an existing one
 
     nanocompore eventalign_collapse \\
-        -t $task.cpus \\
+        -t ${Math.max(3, task.cpus)} \\
         $args \\
         -i ${ea} \\
         -o ${prefix}_collapse \\

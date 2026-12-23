@@ -14,7 +14,7 @@ resolve.
 | Tool | Module | Dockerfile | Module tag |
 |------|--------|-----------|------------|
 | tailfindr (poly-A) | `modules/local/tailfindr.nf` | `containers/tailfindr/` | `ebareke/tailfindr:1.4` |
-| nanoRMS (modifications) | `modules/local/nanorms.nf` | `containers/nanorms/` | `ebareke/nanorms:2.0` |
+| nanoRMS (**not used by the workflow**; image cannot start) | `modules/local/nanorms.nf` | `containers/nanorms/` | `ebareke/nanorms:2.0` |
 | uncalled4 (signal align) | `modules/local/uncalled4_align.nf` | `containers/uncalled4/` | `ebareke/uncalled4:4.1.0` |
 
 RATTLE **is** on Bioconda — it uses the standard biocontainer
@@ -86,5 +86,4 @@ container 'docker.io/ebareke/tailfindr@sha256:<digest>'
   ones built here. Use `-profile docker`, `apptainer`, or `singularity`.
 - Dorado is ONT-distributed (`ontresearch/dorado`, pinned by SHA in the module);
   it is not on Bioconda.
-- The Quarto report image (`ghcr.io/quarto-dev/quarto`) renders HTML always and
-  PDF only if a LaTeX/Typst engine is present.
+- The dashboard needs only Python and reuses the MultiQC image.

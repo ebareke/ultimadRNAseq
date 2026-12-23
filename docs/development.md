@@ -17,7 +17,7 @@ main.nf
     ├── subworkflows/local/prepare_genome.nf   stage references
     ├── subworkflows/local/align.nf            Minimap2 (genome + transcriptome)
     ├── subworkflows/local/resquiggle.nf       f5c eventalign (txome + genome)
-    ├── subworkflows/local/modifications.nf    m6anet · Nanocompore · ELIGOS · nanoRMS
+    ├── subworkflows/local/modifications.nf    m6anet · Nanocompore · ELIGOS
     ├── subworkflows/local/polya.nf            nanopolish polya · tailfindr
     ├── subworkflows/local/quantify.nf         Salmon
     ├── subworkflows/local/denovo.nf           RATTLE · StringTie2 · gffcompare · quant

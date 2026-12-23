@@ -38,7 +38,7 @@ workflow DENOVO {
     ch_versions = ch_versions.mix(RATTLE.out.versions.first())
 
     // ===== genome-guided: StringTie2 (+ characterisation) ==================
-    STRINGTIE2 ( ch_genome_bam.join(ch_genome_bai), ch_gtf )
+    STRINGTIE2 ( ch_genome_bam.join(ch_genome_bai), params.gtf ? ch_gtf : [] )
     GFFREAD    ( STRINGTIE2.out.gtf, ch_genome_fa )
     GFFCOMPARE ( STRINGTIE2.out.gtf, ch_gtf )
     ch_versions = ch_versions.mix(

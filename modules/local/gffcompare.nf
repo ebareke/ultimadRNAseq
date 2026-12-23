@@ -23,6 +23,10 @@ process GFFCOMPARE {
         -o ${prefix}.gffcompare \\
         $query_gtf
 
+    # With a dot in the prefix gffcompare writes its accuracy summary to the bare
+    # prefix instead of <prefix>.stats
+    [ -f ${prefix}.gffcompare.stats ] || mv ${prefix}.gffcompare ${prefix}.gffcompare.stats
+
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         gffcompare: \$(gffcompare --version 2>&1 | sed 's/^gffcompare v//')

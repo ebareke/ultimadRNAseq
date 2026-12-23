@@ -92,7 +92,6 @@ def section_modifications(results: Path) -> None:
     for label, pat in [
         ("Nanocompore", "modifications/nanocompore/*/*.tsv"),
         ("ELIGOS", "modifications/eligos/*/*.txt"),
-        ("nanoRMS", "modifications/nanorms/*/*.tsv"),
     ]:
         hits = find(results, pat)
         st.caption(f"{label}: {len(hits)} result file(s)")

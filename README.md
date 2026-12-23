@@ -11,25 +11,20 @@
 Reproducible analysis platform for Oxford Nanopore **Direct RNA Sequencing
 (dRNA-seq)** data — built on **Nextflow (DSL2)** with nf-core conventions.
 
-> **Status:** feature-complete against the SRS. CI runs 6/6 `nf-test` cases
-> across the reference, signal and de novo paths, on Nextflow 24.10.5 and
-> `latest-stable`. Those are **stub** tests — they validate wiring, channel
-> topology and output contracts, *not* tool behaviour. Beyond them, the
-> **reference path** (QC → Minimap2 → Salmon/NanoCount → MultiQC → Quarto) is
-> verified running end-to-end with real tools on the bundled fixtures; the
-> **signal path** (Dorado / f5c / modifications / poly(A)) is stub-verified
-> only, as it needs a GPU and raw signal. Remaining work is real-data
-> scientific validation on HPC — see [CHANGELOG](CHANGELOG.md),
-> [docs/validation.md](docs/validation.md) and
-> [docs/roadmap.md](docs/roadmap.md).
+> **Status:** all three paths (reference, signal, de novo) have run end to end
+> with real tools on public yeast data (ENA PRJEB44511). Alignment, counting and
+> poly(A) results were confirmed independently. **m6A calls were not**: the data
+> were too shallow to judge them. RNA004, CUDA basecalling and HPC runs are
+> untested. Details: [docs/validation.md](docs/validation.md),
+> [CHANGELOG](CHANGELOG.md), [docs/roadmap.md](docs/roadmap.md).
 
 ## What it does
 
 `directRNA` runs a complete ONT dRNA-seq analysis from **raw signal (POD5/FAST5)
 or basecalled reads (FASTQ)** through QC, alignment, isoform quantification, RNA
 modification detection and poly(A) tail analysis — in both **reference-guided**
-and **de novo** modes — and produces aggregated HTML/PDF reports with full
-provenance.
+and **de novo** modes — and produces an HTML dashboard, merged result
+tables and a MultiQC report, with full provenance.
 
 ## Features
 
@@ -39,10 +34,10 @@ provenance.
 | Quality control | **NanoPlot**, **ToulligQC**, **pycoQC**, **MultiQC** |
 | Alignment | **Minimap2** (splice-aware genome + `map-ont` transcriptome) |
 | Quantification | **Salmon**; **NanoCount** (opt-in, ONT EM estimator) |
-| RNA modifications (opt-in) | **m6anet**, **Nanocompore**, **ELIGOS**, **nanoRMS** (replicate-aware contrasts) |
+| RNA modifications (opt-in) | **m6anet**, **Nanocompore**, **ELIGOS** (replicate-aware contrasts) |
 | Poly(A)/(U) (opt-in) | **nanopolish polya**, **tailfindr** |
 | De novo discovery | **RATTLE** (reference-free), **StringTie2** + **gffread** + **gffcompare** |
-| Reporting | **MultiQC** + unified **Quarto** HTML/PDF report + **Streamlit** GUI |
+| Reporting | **MultiQC** + HTML dashboard with merged tables + **Streamlit** GUI |
 
 Inputs: POD5, FAST5 (auto-converted to POD5), FASTQ — local paths or remote
 URLs (`http(s)://`, `s3://`). Signal/modification/poly(A) stages are opt-in and
@@ -104,8 +99,8 @@ outputs.
 - Most tools use **biocontainers** (Bioconda) — Docker on workstations,
   Galaxy-depot **Singularity/Apptainer** images on HPC, selected automatically
   by engine.
-- Tools with no Bioconda recipe are **container-only**. **tailfindr**,
-  **nanoRMS** and **Uncalled4** ship as custom images built & pushed by GitHub
+- Tools with no Bioconda recipe are **container-only**. **tailfindr**
+  and **Uncalled4** ship as custom images built & pushed by GitHub
   Actions (`.github/workflows/containers.yml`); **ELIGOS**
   (`piroonj/eligos2`) and **Dorado** (`ontresearch/dorado`) use upstream
   images. RATTLE *is* on Bioconda and uses the standard biocontainer.

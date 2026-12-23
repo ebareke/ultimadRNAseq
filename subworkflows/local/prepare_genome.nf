@@ -8,6 +8,10 @@
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
+include { GUNZIP as GUNZIP_FASTA } from '../../modules/local/gunzip.nf'
+include { GUNZIP as GUNZIP_GTF   } from '../../modules/local/gunzip.nf'
+include { GUNZIP as GUNZIP_TXOME } from '../../modules/local/gunzip.nf'
+
 workflow PREPARE_GENOME {
     take:
     fasta             // path | null  : genome FASTA
@@ -30,6 +34,12 @@ workflow PREPARE_GENOME {
     ch_txome = transcript_fasta
         ? Channel.value(file(transcript_fasta, checkIfExists: true))
         : Channel.empty()
+
+    // Several downstream tools cannot read gzip, so unpack once. A process fed by
+    // a value channel emits a value channel, so reuse across samples still works.
+    if (fasta?.toString()?.endsWith('.gz'))            ch_fasta = GUNZIP_FASTA ( ch_fasta ).file
+    if (gtf?.toString()?.endsWith('.gz'))              ch_gtf   = GUNZIP_GTF   ( ch_gtf ).file
+    if (transcript_fasta?.toString()?.endsWith('.gz')) ch_txome = GUNZIP_TXOME ( ch_txome ).file
 
     emit:
     fasta = ch_fasta

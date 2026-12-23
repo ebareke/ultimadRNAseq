@@ -19,6 +19,7 @@ process M6ANET {
     script:
     def args_prep = task.ext.args_prep ?: ''
     def args_inf  = task.ext.args      ?: ''
+    def model     = meta.kit == 'RNA004' ? 'HEK293T_RNA004' : 'HCT116_RNA002'
     def prefix    = task.ext.prefix    ?: "${meta.id}"
     // eventalign must be uncompressed for m6anet dataprep
     def ea = eventalign.name.endsWith('.gz') ? eventalign.name[0..-4] : eventalign.name
@@ -35,6 +36,7 @@ process M6ANET {
     m6anet inference \\
         --input_dir ${prefix}_dataprep \\
         --out_dir ${prefix} \\
+        --pretrained_model $model \\
         --n_processes $task.cpus \\
         $args_inf
 

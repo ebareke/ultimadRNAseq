@@ -5,12 +5,12 @@ Phased delivery plan for `directRNA`. Each phase is independently demoable.
 | Phase | Deliverable                                                              | Status   |
 |-------|--------------------------------------------------------------------------|----------|
 | **0** | Repo skeleton, Nextflow configs, CI scaffold, sample sheet schema        | 🟢 done (smoke test green) |
-| **1** | MVP reference-guided: FASTQ → QC → Minimap2 → Salmon → HTML report       | 🟢 wired (stub-validated) |
-| **2** | Signal + basecalling: POD5/FAST5 ingest, Dorado, f5c (Uncalled4 later)   | 🟢 wired (stub-validated) |
-| **3** | RNA modifications: m6anet, Nanocompore, ELIGOS, nanoRMS                  | 🟢 wired (stub-validated) |
-| **4** | Poly(A) tail: nanopolish polya, tailfindr                                | 🟢 wired (stub-validated) |
-| **5** | De novo: RATTLE + StringTie2 + gffcompare + de novo quant                | 🟢 wired (stub-validated) |
-| **6** | UI + reporting: Quarto HTML+PDF report + Streamlit GUI scaffold          | 🟢 wired (stub-validated) |
+| **1** | MVP reference-guided: FASTQ → QC → Minimap2 → Salmon → HTML report       | 🟢 run on real data |
+| **2** | Signal + basecalling: POD5/FAST5 ingest, Dorado, f5c (Uncalled4 later)   | 🟢 run on real data |
+| **3** | RNA modifications: m6anet, Nanocompore, ELIGOS                           | 🟢 run on real data |
+| **4** | Poly(A) tail: nanopolish polya, tailfindr                                | 🟢 run on real data |
+| **5** | De novo: RATTLE + StringTie2 + gffcompare + de novo quant                | 🟢 run on real data |
+| **6** | UI + reporting: HTML dashboard + tables + Streamlit GUI scaffold          | 🟢 run on real data |
 | **7** | Validation: nf-test (unit + pipeline), benchmark pointers, CI, docs      | 🟢 done (6/6 tests pass) |
 
 ## Foundational decisions (locked)
@@ -19,9 +19,9 @@ Phased delivery plan for `directRNA`. Each phase is independently demoable.
 - **Conventions**: nf-core (forking/extending `nf-core/nanoseq` patterns)
 - **Primary deploy target**: HPC + SLURM + Apptainer; Docker secondary
 
-> **All 8 phases (0–7) are wired and `nf-test`-validated (6/6).** Post-roadmap
-> hardening is also done (below). The platform is functionally complete against
-> the SRS; the only remaining work is real-data scientific validation on HPC.
+> **Phases 1-5 have run with real tools on public data.** What that did and did
+> not confirm is in [validation.md](validation.md). Open: m6A accuracy on deeper
+> data, RNA004, CUDA basecalling and HPC runs.
 
 ## Post-roadmap hardening (done)
 
@@ -43,7 +43,7 @@ Phased delivery plan for `directRNA`. Each phase is independently demoable.
 - **"Nexxons"** → **NanoCount** (done; opt-in second quantifier).
 - **De novo** — RATTLE (reference-free) + StringTie2 (genome-guided) + gffcompare.
 - **GUI** — Streamlit results browser (`gui/`).
-- **PDF reporting** — Quarto (single `.qmd` → HTML + PDF).
+- **Dashboard**: `bin/build_dashboard.py`, one self-contained HTML file + TSVs.
 
 ## Remaining (real-data, on HPC)
 

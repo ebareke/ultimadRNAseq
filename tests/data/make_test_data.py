@@ -166,7 +166,10 @@ def main() -> None:
         rng.shuffle(records)
         # mtime=0 keeps the gzip output byte-stable across runs
         with gzip.GzipFile(path, "wb", mtime=0) as fh:
-            for name, seq in records:
+            for i, (name, seq) in enumerate(records, 1):
+                # one sample carries SRA-style headers, which some tools reject
+                if sample == "ko_rep2":
+                    name = f"KO_rep2.{i} {name} length={len(seq)}"
                 fh.write(
                     f"@{name}\n{seq}\n+\n{qual_string(len(seq), rng)}\n".encode()
                 )

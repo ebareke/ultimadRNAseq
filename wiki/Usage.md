@@ -51,7 +51,7 @@ e.g. `-profile sgnex,hpc`.
 ├── qc/  signal/  alignment/  quantification/
 ├── modifications/  polya/  denovo/
 ├── multiqc/multiqc_report.html
-├── report/directRNA_report.{html,pdf}
+├── report/{directRNA_report.html,tables/}   # dashboard + merged tables
 └── pipeline_info/   # versions, timeline, trace, DAG (provenance)
 ```
 

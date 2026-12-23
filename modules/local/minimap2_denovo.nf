@@ -12,17 +12,16 @@ process MINIMAP2_DENOVO {
     tuple val(meta), path(reads), path(transcripts)
 
     output:
-    tuple val(meta), path("*.bam"), emit: bam
-    tuple val(meta), path("*.bai"), emit: bai
+    tuple val(meta), path("*.bam"), emit: bam   // query-grouped, NOT coordinate-sorted: Salmon requirement
     path  "versions.yml",           emit: versions
 
     script:
-    def args   = task.ext.args   ?: '-ax map-ont'
+    def args   = task.ext.args   ?: '-ax map-ont -N 10'
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
     minimap2 -t $task.cpus $args $transcripts $reads \\
-        | samtools sort -@ $task.cpus -o ${prefix}.denovo.bam -
-    samtools index -@ $task.cpus ${prefix}.denovo.bam
+        | samtools view -b -o ${prefix}.denovo.bam - \\
+        || { rc=("\${PIPESTATUS[@]}"); [ "\${rc[0]}" -ne 0 ] && exit "\${rc[0]}"; exit 1; }   # 137 = out of memory: retried
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
@@ -34,7 +33,7 @@ process MINIMAP2_DENOVO {
     stub:
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    touch ${prefix}.denovo.bam ${prefix}.denovo.bam.bai
+    touch ${prefix}.denovo.bam
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
         minimap2: 2.28-r1209

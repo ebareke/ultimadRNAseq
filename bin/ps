@@ -1,0 +1,12 @@
+#!/bin/sh
+# Fallback for images without procps (e.g. piroonj/eligos2). Nextflow needs `ps`
+# to record task metrics and aborts the task when it is missing. bin/ is appended
+# to PATH, so a real `ps` always wins. Implements only what Nextflow calls:
+#   ps -e -o pid= -o ppid=
+for stat in /proc/[0-9]*/stat; do
+    { read -r line < "$stat"; } 2>/dev/null || continue
+    pid=${line%% *}
+    rest=${line##*) }          # the command name may contain spaces
+    set -- $rest
+    echo "$pid $2"
+done

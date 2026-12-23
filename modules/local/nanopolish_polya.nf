@@ -8,10 +8,9 @@ process NANOPOLISH_POLYA {
         'biocontainers/nanopolish:0.14.0--h5ca1c30_6' }"
 
     input:
-    // signal_dir is the raw signal. NOTE: nanopolish indexes FAST5/SLOW5;
-    // POD5 is not natively supported — retain FAST5 or convert POD5→slow5
-    // (slow5tools/blue-crab) for real runs. f5c poly-a is the POD5-native option.
-    tuple val(meta), path(fastq), path(signal_dir), path(bam), path(bai)
+    // RNA002 only: nanopolish ships no RNA004 pore model. FAST5 only: given BLOW5,
+    // `nanopolish polya` 0.14.0 marks every read READ_FAILED_LOAD and exits 0.
+    tuple val(meta), path(fastq), path(fast5_dir), path(bam), path(bai)
     path  fasta
 
     output:
@@ -22,7 +21,7 @@ process NANOPOLISH_POLYA {
     def args   = task.ext.args   ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     """
-    nanopolish index -d $signal_dir $fastq
+    nanopolish index -d $fast5_dir $fastq
 
     nanopolish polya \\
         -t $task.cpus \\
@@ -30,7 +29,12 @@ process NANOPOLISH_POLYA {
         --reads $fastq \\
         --bam $bam \\
         --genome $fasta \\
-        | gzip -c > ${prefix}.polya.tsv.gz
+        > ${prefix}.polya.tsv
+
+    # exit status 0 does not mean that any signal was read
+    awk -F'\\t' 'NR>1{n++; if(\$10!="READ_FAILED_LOAD") ok++}
+                 END{if(n && !ok){print "nanopolish could not load the signal of any of " n " reads" > "/dev/stderr"; exit 1}}' ${prefix}.polya.tsv
+    gzip ${prefix}.polya.tsv
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

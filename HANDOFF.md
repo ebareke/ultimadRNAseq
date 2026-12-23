@@ -1,6 +1,11 @@
 <!-- commit: e7e3750 -->
 # Handoff — ultimadRNAseq (`directRNA`)
 
+> **Update, December 2026.** The signal, de novo and container routes described
+> below as never executed have now run on real data. See `CHANGELOG.md`
+> (Unreleased) for what was broken and `docs/validation.md` for what is and is
+> not confirmed. Where this file disagrees with those, they are right.
+
 > Written for the next agent/session. Everything described here is **already merged
 > to `main`** (`e7e3750`); there is no in-flight branch. `baer/blissful-allen-kmr948`
 > was merged via PR #1 and can be deleted.
@@ -99,8 +104,10 @@ documentation honest about what is and isn't verified.
   `wiki/FAQ.md`. Not a repo bug.
 - **Parallel conda solves OOM** in a 15 GB container (exit 137). Pre-create the
   heavy envs serially (`conda create --solver=libmamba`) before the run.
-- **`--skip_modifications false` does work** — Nextflow coerces the CLI string
-  to Boolean when the param's default is a Boolean. Verified; don't "fix" it.
+- **`--skip_modifications false` is a String, not a Boolean** (checked on
+  24.10.5 and 26.10.8), and a non-empty String is truthy. Read every flag as
+  `params.x.toBoolean()`; `tests/cli_flags.sh` guards this. An earlier version of
+  this note said Nextflow coerces it. It does not.
 - **A biocontainer tag is `<version>--<build>`** and the build must match a real
   bioconda build string. Three were wrong (`nanopolish 0.14.0--ha9c7c1a_3`,
   `f5c 1.5--hd43b18c_0`, `pod5 0.3.10` — the last was never on bioconda at all).

@@ -35,6 +35,9 @@ jobs:
               -stub \
               --outdir ./results
 
+      - name: Command-line flags take effect
+        run: bash tests/cli_flags.sh
+
   nf-test:
     name: nf-test (stub)
     runs-on: ubuntu-latest
@@ -71,3 +74,36 @@ jobs:
 
       - name: Run nf-test
         run: nf-test test --verbose
+
+  dashboard-unit:
+    name: Dashboard unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover tests/unit
+
+  real-tools:
+    # Stub runs never start a container or a tool, so they cannot detect a bad
+    # image name or a wrong flag. This job runs the real tools on the fixtures.
+    name: Real tools (docker)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Nextflow
+        uses: nf-core/setup-nextflow@v2
+        with:
+          version: '24.10.5'
+
+      - name: Run the test profile
+        run: nextflow run "$GITHUB_WORKSPACE" -profile test,docker --outdir ./results
+
+      - name: Check against the fixtures' designed counts
+        # WT_rep1 was simulated with 40 tx1 and 20 tx2 reads
+        run: |
+          python3 - <<'PY'
+          import csv
+          t = {r["transcript_id"]: float(r["WT_rep1"]) for r in csv.DictReader(open("results/report/tables/transcript_counts.tsv"), delimiter="\t")}
+          print(t)
+          assert abs(t["tx1"] - 40) <= 2 and abs(t["tx2"] - 20) <= 2
+          PY

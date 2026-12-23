@@ -28,6 +28,7 @@ nextflow_pipeline {
                 run_f5c            = true
                 skip_modifications = false
                 skip_polya         = false
+                run_tailfindr      = true
             }
         }
         then {
@@ -36,6 +37,10 @@ nextflow_pipeline {
             assert path("$outputDir/signal/f5c").exists()
             assert path("$outputDir/modifications/m6anet").exists()
             assert path("$outputDir/polya/nanopolish").exists()
+            // nanopolish has no RNA004 model: only the RNA002 sample may reach it
+            assert path("$outputDir/polya/nanopolish").list().collect { it.getFileName().toString() } == ["SIG_fast5.polya.tsv.gz"]
+            // tailfindr reads FAST5 only
+            assert workflow.trace.tasks().findAll { it.name.contains("TAILFINDR") }.size() == 1
         }
     }
 
@@ -54,6 +59,40 @@ nextflow_pipeline {
             assert path("$outputDir/denovo/stringtie").exists()
             assert path("$outputDir/denovo/gffcompare").exists()
             assert path("$outputDir/denovo/quantification").exists()
+        }
+    }
+
+    test("a sample with FASTQ and raw signal is processed once under --run_dorado") {
+        options "-stub"
+        when {
+            params {
+                outdir     = "$outputDir"
+                input      = "$projectDir/assets/samplesheet_both_test.csv"
+                run_dorado = true
+            }
+        }
+        then {
+            assert workflow.success
+            // one alignment per sample, not one per read source
+            assert workflow.trace.tasks().findAll { it.name.contains("MINIMAP2_GENOME") }.size() == 2
+            assert workflow.trace.tasks().findAll { it.name.contains("NANOPLOT") }.size() == 2
+        }
+    }
+
+    test("de novo mode without a GTF still assembles with StringTie") {
+        options "-stub"
+        when {
+            params {
+                outdir      = "$outputDir"
+                mode        = "denovo"
+                skip_denovo = false
+                gtf         = null
+            }
+        }
+        then {
+            assert workflow.success
+            assert path("$outputDir/denovo/stringtie").exists()
+            assert !path("$outputDir/denovo/gffcompare").exists()
         }
     }
 }
